@@ -1,0 +1,139 @@
+# Orchestrator runbook: running coding agents on the Softwater v2 tasks
+
+For the person who dispatches agents, reviews pull requests and merges. Agents follow `AGENTS.md`; this file is the
+human side of the same loop. Jira is the status source; the Obsidian vault mirrors it one way (Jira -> vault).
+
+## The loop
+
+```
+refresh status -> list ready tasks -> make worktrees and prompts -> launch agents -> review PRs -> merge -> mark Done -> repeat
+```
+
+### 1. Refresh the Jira status export
+
+Either source writes `tools/agents/out/jira-status.json` (not committed):
+
+- REST (needs a Jira API token in the environment, never on the command line or in a file in the repository):
+  ```
+  export JIRA_EMAIL=...        # your Atlassian account email
+  export JIRA_API_TOKEN=...    # from id.atlassian.com > Security > API tokens
+  node tools/jira/status.js --rest
+  ```
+- From saved search results (for example the Atlassian MCP tool `searchJiraIssuesUsingJql` with
+  `project = SW AND issuetype = Task ORDER BY key ASC`, fields `summary, status, labels, assignee`, saved page by page):
+  ```
+  node tools/jira/status.js --from-export page1.json page2.json
+  ```
+
+The script reports any task without a Jira issue and any Jira task without a brief, and exits 1 if there is one.
+
+### 2. List ready tasks
+
+```
+node tools/agents/ready.js                 # ready tasks, ordered by tier, sprint and plan start; writes prompts
+node tools/agents/ready.js --blocked       # every To Do task that waits, and for what
+node tools/agents/ready.js --tier 1 --max 4
+```
+
+Ready means: Jira status To Do, no `agent-*` label, every `depends_on` task Done, and every external input the task
+needs (spec 08, `docs/inputs/EXT-n.md`) committed. Two inputs are needed only part-way (TM-05: EXT-6; INV-9: EXT-1) and
+show as a note in the prompt instead. PI-01's prompt says that subtask PI-01.2 waits for T0-SPIKE-C.
+
+### 3. Make worktrees and launch agents
+
+```
+node tools/agents/ready.js --worktrees
+```
+
+Each ready task gets `../sw-wt/<ID>` on branch `task/<ID>`, made from `main`. Worktrees share this repository's git
+configuration, so the signing key and `commit.gpgsign=true` apply to every agent commit. Launch one agent per worktree
+with its prompt, for example:
+
+```
+cd ../sw-wt/T0-SPIKE-A && claude "$(cat ../../softwater-backend-v2/tools/agents/out/prompts/T0-SPIKE-A.md)"
+cd ../sw-wt/T0-SPIKE-B && codex  "$(cat ../../softwater-backend-v2/tools/agents/out/prompts/T0-SPIKE-B.md)"
+```
+
+Run as many as are ready. Agents in different worktrees do not share files on disk; conflicts appear only at merge,
+and the brief's file ownership keeps them rare.
+
+### 4. Review
+
+- Every pull request runs `agent-guard` (`.github/workflows/agent-guard.yml`): task id in title or branch, protected paths
+  only where the brief names them, brief lint and diff-decision check.
+- Ask a **different** agent to review (AGENTS.md section 10). For example, give Codex the prompt
+  `Review PR <url> against jira/tasks/<ID>.md following AGENTS.md section 10.` for a Claude Code task, and the other way round.
+- Label `spec-change` only when you have decided a spec or brief really changes (then update the brief, re-run
+  `node tools/jira/descriptions.js <ID>` and paste the new description into Jira).
+
+### 5. Merge and mark Done
+
+Merge with **squash** (the only method the `main` ruleset allows; GitHub signs the squash commit, and its default
+message lists the `<ID>.<n>:` subtask commits). Remove any `Co-authored-by` line GitHub proposes in the squash message. Then set the Jira task to Done and
+remove its `agent-*` label (or let the Jira GitHub integration do it). Remove the worktree:
+
+```
+git worktree remove ../sw-wt/<ID>
+```
+
+### 6. Answer STOP-AND-ASK
+
+Find them with the Jira filter `project = SW AND labels = agent-blocked`. Answer in a Jira comment, change the brief or
+spec if the answer changes them (and record the decision in `specs/00-DECISIONS.md` or `jira/brief-gaps.md`), then
+remove `agent-blocked` and tell the agent to continue.
+
+### 7. Refresh the Obsidian vault
+
+After a status refresh, run in the vault folder `99 Vault tools`:
+
+```
+node sync-status.js          # copies the status of every task from jira-status.json into the vault task notes
+python verify.py
+```
+
+The `Softwater tasks` base shows the status column and a board grouped by status.
+
+## Scope: v1 tasks
+
+V1-01..V1-08 (epic SW-1, they change the v1 repository) are out of scope for agents: `ready.js` never offers them and
+`pr-guard` rejects them. No v2 task depends on them. They stay To Do in Jira until you decide what to do with them.
+Agents still read v1 files that briefs cite (`$V1_REPO`, read-only), and CI needs the v1 checkout for brief lint.
+
+## Commits
+
+No co-author or agent trailers (`pr-guard` rejects `Co-authored-by`, `Signed-off-by`, `Generated with ...`), and every
+commit is signed with the key in your git config (SSH signing key `~/.ssh/github_signing.pub`, `gpg.format=ssh`,
+`commit.gpgsign=true`). Add that public key to GitHub as a **signing key** (Settings > SSH and GPG keys > New SSH key >
+Key type: Signing Key), or the ruleset rejects the commits as unverified.
+
+## The main branch ruleset
+
+`docs/agents/ruleset-main.json`: import it at Settings > Rules > Rulesets > New ruleset > Import a ruleset. It applies to
+the default branch and has no bypass:
+
+| Rule | Effect |
+|---|---|
+| Restrict deletions | `main` cannot be deleted |
+| Block force pushes | no history rewrite on `main` |
+| Require linear history | no merge commits |
+| Require signed commits | every commit on `main` is verified |
+| Require a pull request | no direct push; squash merge only; dismiss stale approvals on push; all review threads resolved |
+| Required status check `agent-guard` | the guard job must pass on the latest `main` (strict) |
+
+Required approvals is 0 because agents open pull requests from your own account and GitHub does not let an account
+approve its own pull request. The cross-agent review is the `REVIEW: APPROVE` comment (AGENTS.md section 10) and you
+merging. If a second GitHub account or a bot reviews, raise `required_approving_review_count` to 1.
+
+## Jira statuses and labels
+
+The SW workflow has only To Do, In Progress and Done. "Pull request open" and "blocked" are labels:
+`agent-claimed`, `agent-pr-open`, `agent-blocked`. Adding an "In Review" status is a Jira admin setting (optional).
+
+## Tools
+
+| Command | What it does |
+|---|---|
+| `node tools/jira/status.js` | exports Jira task statuses to `tools/agents/out/jira-status.json` |
+| `node tools/agents/ready.js` | lists ready tasks, writes prompts, makes worktrees |
+| `node tools/agents/pr-guard.js` | the pull request guard (also run by CI) |
+| `node tools/jira/descriptions.js` | rebuilds Jira descriptions from the briefs; `--check` compares with a Jira export |
