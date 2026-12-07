@@ -126,8 +126,10 @@ merging. If a second GitHub account or a bot reviews, raise `required_approving_
 
 ## Jira statuses and labels
 
-The SW workflow has only To Do, In Progress and Done. "Pull request open" and "blocked" are labels:
-`agent-claimed`, `agent-pr-open`, `agent-blocked`. Adding an "In Review" status is a Jira admin setting (optional).
+The SW workflow is To Do -> In Progress -> **In Review** -> Done (In Review added 2026-12-08 as a board column, status id
+10047, category In Progress; every status can move to every other). A task is In Review while its pull request is open.
+Labels: `agent-claimed` (an agent owns the task) and `agent-blocked` (STOP-AND-ASK waiting for you). Find reviews with
+`project = SW AND status = "In Review"`.
 
 ## Tools
 

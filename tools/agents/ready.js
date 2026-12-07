@@ -21,7 +21,7 @@ const { ROOT, plan, brief, taskIds } = require('../jira/lib');
 const STATUS_FILE = path.join(ROOT, 'tools/agents/out/jira-status.json');
 const OUT = path.join(ROOT, 'tools/agents/out/prompts');
 const WT_ROOT = path.resolve(ROOT, '..', 'sw-wt');
-const CLAIM_LABELS = ['agent-claimed', 'agent-pr-open', 'agent-blocked'];
+const CLAIM_LABELS = ['agent-claimed', 'agent-blocked'];
 // Inputs a brief needs only part-way, not to start (the brief says so); the prompt warns instead of the task waiting.
 const LATE_INPUTS = {
   'TM-05': { 'EXT-6': 'needed only for gate HG-4, the last acceptance item (brief Preconditions)' },
@@ -114,8 +114,8 @@ ${subs}
 3. Implement each subtask in order; run its acceptance check before starting the next. Every commit is signed with the
    configured key and has no co-author or other agent trailer (AGENTS.md section 5a). Never change the v1 repository.
 4. Run the brief's tests and the checks listed in AGENTS.md ("Before you open the pull request").
-5. Push \`task/${t.id}\`, open a pull request titled \`${t.id}: ${t.b.summary}\` using the template, swap label
-   \`agent-claimed\` for \`agent-pr-open\` and comment the PR link on ${t.key}.
+5. Push \`task/${t.id}\`, open a pull request titled \`${t.id}: ${t.b.summary}\` using the template, move
+   ${t.key} to In Review and comment the PR link on it.
 6. Do not set Done yourself: the task becomes Done when a reviewer (a different agent or a human) approves and the PR is merged.
 ` + notes(t, by);
 }

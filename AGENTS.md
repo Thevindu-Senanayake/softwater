@@ -36,7 +36,8 @@ pick one silently.
    Run the subtask's acceptance check before you start the next one. A task without subtasks is one commit or more,
    each message starting `<ID>: `.
 6. **Finish.** Every item of `## Acceptance criteria` is green and every test of `## Tests to write` exists and passes.
-7. **Run the checks** in section 8, push the branch and open a pull request (section 9).
+7. **Run the checks** in section 8, push the branch, open a pull request (section 9) and move the Jira issue to
+   **In Review**.
 8. **Never set Done yourself.** The task becomes Done when the reviewer approves and the pull request is merged.
 
 ## 4. Rules from the brief template (they apply to every task)
@@ -103,8 +104,11 @@ disagree; an acceptance item cannot pass without changing a protected path the b
 |---|---|---|---|
 | claimed | In Progress | + `agent-claimed` | `Claimed by <agent name> on branch task/<ID>` |
 | blocked | In Progress | `agent-claimed` -> `agent-blocked` | the STOP-AND-ASK block |
-| pull request open | In Progress | `agent-claimed` -> `agent-pr-open` | the pull request link |
+| pull request open | **In Review** | keep `agent-claimed` | the pull request link |
+| changes requested | In Progress (back from In Review) | keep `agent-claimed` | what you will change |
 | merged | Done (set by the human or the Jira GitHub integration) | remove `agent-*` | `Merged: <link>` |
+
+The SW workflow is To Do -> In Progress -> In Review -> Done; every status can move to every other.
 
 Subtasks: move each Jira subtask to Done when its acceptance check passes (their keys are in `jira/subtask-keys.csv`).
 Do not edit Jira descriptions, summaries, links, sprints or due dates; they are generated from the briefs.
