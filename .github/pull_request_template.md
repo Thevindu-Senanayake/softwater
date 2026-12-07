@@ -1,4 +1,4 @@
-<!-- Title: "<ID>: <brief summary>". Branch: task/<ID>. One task per pull request (AGENTS.md section 9). -->
+<!-- Title: "<ID> (<Jira key>): <brief summary>", for example "PI-01 (SW-109): ...". Branch: task/<ID>. One task per pull request (AGENTS.md section 9). -->
 
 ## Task
 

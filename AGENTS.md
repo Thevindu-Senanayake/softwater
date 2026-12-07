@@ -132,7 +132,9 @@ narrower `./gradlew` tasks your brief names). Paste the result of each into the 
 
 ## 9. Pull request
 
-- Title: `<ID>: <brief summary>`. Branch: `task/<ID>`. Base: `main`.
+- Title: `<ID> (<Jira key>): <brief summary>`, for example `PI-01 (SW-109): ...` (the key is in your prompt and in
+  `jira/keys.csv`; the Jira GitHub integration links the pull request to the issue through it). Branch: `task/<ID>`.
+  Base: `main`.
 - Fill in `.github/pull_request_template.md`: acceptance items with the command and result, tests added, deviations
   (each must be a registered `D-*` entry), open questions.
 - One task per pull request. Do not combine tasks; do not include unrelated formatting changes.

@@ -114,7 +114,7 @@ ${subs}
 3. Implement each subtask in order; run its acceptance check before starting the next. Every commit is signed with the
    configured key and has no co-author or other agent trailer (AGENTS.md section 5a). Never change the v1 repository.
 4. Run the brief's tests and the checks listed in AGENTS.md ("Before you open the pull request").
-5. Push \`task/${t.id}\`, open a pull request titled \`${t.id}: ${t.b.summary}\` using the template, move
+5. Push \`task/${t.id}\`, open a pull request titled \`${t.id} (${t.key}): ${t.b.summary}\` using the template, move
    ${t.key} to In Review and comment the PR link on it.
 6. Do not set Done yourself: the task becomes Done when a reviewer (a different agent or a human) approves and the PR is merged.
 ` + notes(t, by);

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Pull request guard for agent work (AGENTS.md sections 5 and 9). Checks:
-//   1. the task id: PR title "<ID>: ..." and/or branch "task/<ID>" name an existing brief, and agree with each other;
+//   1. the task id: PR title "<ID> (<KEY>): ..." and/or branch "task/<ID>" name an existing brief, and agree with each
+//      other; KEY is the task's Jira key from jira/keys.csv (the Jira GitHub integration links the PR through it);
 //   2. protected paths (specs/, jira/, contracts/, schema/, golden-master/, .github/, AGENTS.md, CLAUDE.md, docs/agents/,
 //      tools/agents/, tools/jira/) change only where the brief's "Files to create or modify" table names them, unless
 //      the pull request has the label spec-change;
@@ -14,7 +15,7 @@
 // Exit 0 = pass, 1 = violations, 2 = usage error.
 'use strict';
 const { execFileSync } = require('child_process');
-const { ROOT, brief, taskIds } = require('../jira/lib');
+const { ROOT, brief, taskIds, keys } = require('../jira/lib');
 
 const PROTECTED = [/^specs\//, /^jira\//, /^contracts\//, /^schema\//, /^golden-master\//, /^\.github\//, /^AGENTS\.md$/,
   /^CLAUDE\.md$/, /^docs\/agents\//, /^tools\/agents\//, /^tools\/jira\//];
@@ -66,12 +67,15 @@ function main() {
   const ids = new Set(taskIds());
   const errs = [];
 
-  const fromTitle = (title.match(/^([A-Z][A-Z0-9-]*):\s/) || [])[1];
+  const tm = title.match(/^([A-Z][A-Z0-9-]*) \((SW-\d+)\):\s/) || [];
+  const fromTitle = tm[1];
   const fromBranch = (branch.match(/^task\/([A-Z][A-Z0-9-]*)$/) || [])[1];
   const id = fromTitle || fromBranch;
-  if (!id) errs.push(`no task id: title must start "<ID>: " or branch must be "task/<ID>" (title "${title}", branch "${branch}")`);
+  if (title && !fromTitle) errs.push(`title must start "<ID> (<Jira key>): ", for example "PI-01 (SW-109): ..." (title "${title}")`);
+  if (!id) errs.push(`no task id: title must start "<ID> (<Jira key>): " or branch must be "task/<ID>" (title "${title}", branch "${branch}")`);
   else if (!ids.has(id)) errs.push(`task id ${id} has no brief jira/tasks/${id}.md`);
   else if (brief(id).module === 'v1') errs.push(`task ${id} changes the v1 repository and is out of scope for agents`);
+  else if (tm[2] && keys()[id] !== tm[2]) errs.push(`title names Jira key ${tm[2]} but ${id} is ${keys()[id] || 'not in jira/keys.csv'}`);
   if (fromTitle && fromBranch && fromTitle !== fromBranch) errs.push(`title names ${fromTitle} but branch names ${fromBranch}`);
 
   let files;

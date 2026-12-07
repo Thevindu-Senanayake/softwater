@@ -59,7 +59,8 @@ and the brief's file ownership keeps them rare.
 
 ### 4. Review
 
-- Every pull request runs `agent-guard` (`.github/workflows/agent-guard.yml`): task id in title or branch, protected paths
+- Every pull request runs `agent-guard` (`.github/workflows/agent-guard.yml`): title `<ID> (<Jira key>): ...` with the
+  key from `jira/keys.csv`, task id in title and branch, protected paths
   only where the brief names them, brief lint and diff-decision check.
 - Ask a **different** agent to review (AGENTS.md section 10). For example, give Codex the prompt
   `Review PR <url> against jira/tasks/<ID>.md following AGENTS.md section 10.` for a Claude Code task, and the other way round.
@@ -70,7 +71,10 @@ and the brief's file ownership keeps them rare.
 
 Merge with **squash** (the only method the `main` ruleset allows; GitHub signs the squash commit, and its default
 message lists the `<ID>.<n>:` subtask commits). Remove any `Co-authored-by` line GitHub proposes in the squash message. Then set the Jira task to Done and
-remove its `agent-*` label (or let the Jira GitHub integration do it). Remove the worktree:
+remove its `agent-*` label. The Jira GitHub integration (GitHub for Atlassian app, connected 2026-12-08 for
+`Thevindu-Senanayake/softwater` only) shows the branch, pull request and merge on the issue's Development panel because
+the pull request title carries the Jira key; it does not change the status by itself (that would need a Jira automation
+rule). Remove the worktree:
 
 ```
 git worktree remove ../sw-wt/<ID>
