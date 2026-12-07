@@ -1,0 +1,1574 @@
+"Summary","Issue Type","Description","Parent","Labels","Labels","Labels","Labels","Labels","Labels","Labels","Labels","Due date","Original Estimate"
+"BILL-02.1: Flags, BillingSnapshot and result records of s4.1","Subtask","*Subtask:* BILL-02.1 (1 of 2) \| *Parent task:* BILL-02 (SW-107) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* first subtask of BILL-02
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-02.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-107.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*QuirkFlagsDefaultTest' \-\-tests '\*ArchitectureTests.calcIsPure'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*QuirkFlagsDefaultTest' \-\-tests '\*ArchitectureTests.calcIsPure'}} exits 0.","SW-107","v2-rewrite","billing","tier-1-rc","task-bill-02","subtask-bill-02-1","","","","2026-11-27","1728000"
+"BILL-02.2: LedgerRemarks, AccountRefs, PostingKeys, Pairs with tests","Subtask","*Subtask:* BILL-02.2 (2 of 2) \| *Parent task:* BILL-02 (SW-107) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-02.1 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-02.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-107.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*LedgerRemarksTest' \-\-tests '\*PostingKeysTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*LedgerRemarksTest' \-\-tests '\*PostingKeysTest'}} exits 0.","SW-107","v2-rewrite","billing","tier-1-rc","task-bill-02","subtask-bill-02-2","","","","2026-11-27","1728000"
+"V1-04.1: MySQL test harness and failing concurrency test","Subtask","*Subtask:* V1-04.1 (1 of 4) \| *Parent task:* V1-04 (SW-108) \| *Estimate:* 0.5 d \| *Module:* v1
+*Order:* first subtask of V1-04
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/V1-04.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-108.
+
+h2. Acceptance check
+
+{{npx jest \-\-config test/jest-e2e.json ledger-trigger}} runs and the uniqueness test fails on the old trigger
+
+h2. Done when
+
+* ☐ {{npx jest \-\-config test/jest-e2e.json ledger-trigger}} runs and the uniqueness test fails on the old trigger.","SW-108","v1-stabilization","ledger","concurrency","tier-1-rc","task-v1-04","subtask-v1-04-1","","","2026-11-27","864000"
+"V1-04.2: Counter table, seeding and duplicate check in the migration","Subtask","*Subtask:* V1-04.2 (2 of 4) \| *Parent task:* V1-04 (SW-108) \| *Estimate:* 0.5 d \| *Module:* v1
+*Order:* after V1-04.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/V1-04.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-108.
+
+h2. Acceptance check
+
+{{seedContinuesFromLastRow}} and {{migrationAbortsOnDuplicateStreams}} pass
+
+h2. Done when
+
+* ☐ {{seedContinuesFromLastRow}} and {{migrationAbortsOnDuplicateStreams}} pass.","SW-108","v1-stabilization","ledger","concurrency","tier-1-rc","task-v1-04","subtask-v1-04-2","","","2026-11-27","864000"
+"V1-04.3: New trigger with counter allocation and FOR UPDATE balance read","Subtask","*Subtask:* V1-04.3 (3 of 4) \| *Parent task:* V1-04 (SW-108) \| *Estimate:* 0.5 d \| *Module:* v1
+*Order:* after V1-04.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/V1-04.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-108.
+
+h2. Acceptance check
+
+both concurrency tests and {{tempTransactionIdReusedWithinFiveMinutes}} pass
+
+h2. Done when
+
+* ☐ both concurrency tests and {{tempTransactionIdReusedWithinFiveMinutes}} pass.","SW-108","v1-stabilization","ledger","concurrency","tier-1-rc","task-v1-04","subtask-v1-04-3","","","2026-11-27","864000"
+"V1-04.4: down() migration, runbook and timing record","Subtask","*Subtask:* V1-04.4 (4 of 4) \| *Parent task:* V1-04 (SW-108) \| *Estimate:* 0.5 d \| *Module:* v1
+*Order:* after V1-04.3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/V1-04.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-108.
+
+h2. Acceptance check
+
+{{downRestoresOldTrigger}} passes; runbook exists
+
+h2. Done when
+
+* ☐ {{downRestoresOldTrigger}} passes; runbook exists.","SW-108","v1-stabilization","ledger","concurrency","tier-1-rc","task-v1-04","subtask-v1-04-4","","","2026-11-27","864000"
+"PI-01.1: Gradle build: source sets, copyMigrations, JaCoCo, application class, module metadata","Subtask","*Subtask:* PI-01.1 (1 of 2) \| *Parent task:* PI-01 (SW-109) \| *Estimate:* 1 d \| *Module:* platform
+*Order:* first subtask of PI-01
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-01.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-109.
+
+h2. Acceptance check
+
+{{./gradlew build}} exits 0 and {{./gradlew :app:dependencies \| grep \-ci redis}} prints 0
+
+h2. Done when
+
+* ☐ {{./gradlew build}} exits 0 and {{./gradlew :app:dependencies \| grep \-ci redis}} prints 0.","SW-109","v2-rewrite","platform","build","tier-1-rc","task-pi-01","subtask-pi-01-1","","","2026-11-27","1728000"
+"PI-01.2: Config profiles, compose, env example, CI workflow, PostgresTestContainer, smoke tests","Subtask","*Subtask:* PI-01.2 (2 of 2) \| *Parent task:* PI-01 (SW-109) \| *Estimate:* 1 d \| *Module:* platform
+*Order:* after PI-01.1. Also blocked by T0-SPIKE-C (Jira link): it creates {{PostgresTestContainer}} with the Testcontainers 2 names that T0-SPIKE-C records in S0-15
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-01.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-109.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ContextStartsIT'}} and {{./gradlew test \-\-tests '\*CiWorkflowTest'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ContextStartsIT'}} and {{./gradlew test \-\-tests '\*CiWorkflowTest'}} exit 0.","SW-109","v2-rewrite","platform","build","tier-1-rc","task-pi-01","subtask-pi-01-2","","","2026-11-27","1728000"
+"BILL-03.1: JsDate helper and LegacyEndDate with C06-C08, C06b","Subtask","*Subtask:* BILL-03.1 (1 of 2) \| *Parent task:* BILL-03 (SW-110) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* first subtask of BILL-03
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-03.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-110.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*LegacyEndDateTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*LegacyEndDateTest'}} exits 0.","SW-110","v2-rewrite","billing","tier-1-rc","task-bill-03","subtask-bill-03-1","","","","2026-11-27","1728000"
+"BILL-03.2: PeriodResolver with C01-C05, C04b","Subtask","*Subtask:* BILL-03.2 (2 of 2) \| *Parent task:* BILL-03 (SW-110) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-03.1 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-03.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-110.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*PeriodResolverTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*PeriodResolverTest'}} exits 0.","SW-110","v2-rewrite","billing","tier-1-rc","task-bill-03","subtask-bill-03-2","","","","2026-11-27","1728000"
+"BILL-05.1: InstallmentSelector.select with C31-C35, C33b and property P3","Subtask","*Subtask:* BILL-05.1 (1 of 2) \| *Parent task:* BILL-05 (SW-111) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* first subtask of BILL-05
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-05.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-111.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*BillCalculatorPropertiesTest.p3'}} and C31-C35 of {{InstallmentSelectorTest}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*BillCalculatorPropertiesTest.p3'}} and C31-C35 of {{InstallmentSelectorTest}} exit 0.","SW-111","v2-rewrite","billing","tier-1-rc","task-bill-05","subtask-bill-05-1","","","","2026-11-27","1728000"
+"BILL-05.2: InstallmentPostingRules: remarks, pairs, concession rule, C36-C39, C38b","Subtask","*Subtask:* BILL-05.2 (2 of 2) \| *Parent task:* BILL-05 (SW-111) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-05.1 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-05.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-111.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*InstallmentSelectorTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*InstallmentSelectorTest'}} exits 0.","SW-111","v2-rewrite","billing","tier-1-rc","task-bill-05","subtask-bill-05-2","","","","2026-11-27","1728000"
+"PI-02.1: ModuleCatalog, ModuleFlywayRunner and DatabaseBaselineIT (I-DB-001, 004..010)","Subtask","*Subtask:* PI-02.1 (1 of 2) \| *Parent task:* PI-02 (SW-113) \| *Estimate:* 1 d \| *Module:* platform
+*Order:* first subtask of PI-02
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-02.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-113.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*DatabaseBaselineIT'}} and {{./gradlew test \-\-tests '\*ModuleCatalogTest'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*DatabaseBaselineIT'}} and {{./gradlew test \-\-tests '\*ModuleCatalogTest'}} exit 0.","SW-113","v2-rewrite","platform","database","tier-1-rc","task-pi-02","subtask-pi-02-1","","","2026-11-27","1728000"
+"PI-02.2: check-schema.sh with fixtures, roles script, CI jobs and flywayRepeatabilityCheck","Subtask","*Subtask:* PI-02.2 (2 of 2) \| *Parent task:* PI-02 (SW-113) \| *Estimate:* 1 d \| *Module:* platform
+*Order:* after PI-02.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-02.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-113.
+
+h2. Acceptance check
+
+{{bash tools/ci/check-schema.sh}} exits 0 on the repository and 1 on each fixture; {{CiWorkflowTest}} green
+
+h2. Done when
+
+* ☐ {{bash tools/ci/check-schema.sh}} exits 0 on the repository and 1 on each fixture; {{CiWorkflowTest}} green.","SW-113","v2-rewrite","platform","database","tier-1-rc","task-pi-02","subtask-pi-02-2","","","2026-11-27","1728000"
+"PI-03.1: GlobalExceptionHandler, ProblemFactory and error tests U-ERR-001/002/005/006/007","Subtask","*Subtask:* PI-03.1 (1 of 2) \| *Parent task:* PI-03 (SW-114) \| *Estimate:* 1 d \| *Module:* platform
+*Order:* first subtask of PI-03
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-03.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-114.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*ErrorCodeTest' \-\-tests '\*ErrorTableSyncTest'}} and the U-ERR tests exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*ErrorCodeTest' \-\-tests '\*ErrorTableSyncTest'}} and the U-ERR tests exit 0.","SW-114","v2-rewrite","platform","tier-1-rc","task-pi-03","subtask-pi-03-1","","","","2026-11-27","1728000"
+"PI-03.2: Money JSON and converter, paging resolver, clock, test builders, U-MONEY/PAGE/ID/PER/PERM tests, PermissionSyncTest","Subtask","*Subtask:* PI-03.2 (2 of 2) \| *Parent task:* PI-03 (SW-114) \| *Estimate:* 1 d \| *Module:* platform
+*Order:* after PI-03.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-03.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-114.
+
+h2. Acceptance check
+
+{{./gradlew test}} and {{./gradlew integrationTest \-\-tests '\*PermissionSyncTest'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew test}} and {{./gradlew integrationTest \-\-tests '\*PermissionSyncTest'}} exit 0.","SW-114","v2-rewrite","platform","tier-1-rc","task-pi-03","subtask-pi-03-2","","","","2026-11-27","1728000"
+"TF-1.1: Event publisher, tenant context, clock and audit fakes with their tests","Subtask","*Subtask:* TF-1.1 (1 of 4) \| *Parent task:* TF-1 (SW-118) \| *Estimate:* 1 d \| *Module:* testing
+*Order:* first subtask of TF-1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TF-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-118.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*MutableBusinessClockTest' \-\-tests '\*FakeEventPublisherTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*MutableBusinessClockTest' \-\-tests '\*FakeEventPublisherTest'}} exits 0.","SW-118","v2-rewrite","testing","fakes","tier-1-rc","task-tf-1","subtask-tf-1-1","","","2026-12-04","1728000"
+"TF-1.2: File storage, cipher, principal, org resolver, enricher, retry, sink fakes and TestPrincipals","Subtask","*Subtask:* TF-1.2 (2 of 4) \| *Parent task:* TF-1 (SW-118) \| *Estimate:* 1 d \| *Module:* testing
+*Order:* after TF-1.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TF-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-118.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*FakeFileStorageTest' \-\-tests '\*FakeSecretCipherTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*FakeFileStorageTest' \-\-tests '\*FakeSecretCipherTest'}} exits 0.","SW-118","v2-rewrite","testing","fakes","tier-1-rc","task-tf-1","subtask-tf-1-2","","","2026-12-04","1728000"
+"TF-1.3: Ten identity query and guard fakes with FakeUserApiTest","Subtask","*Subtask:* TF-1.3 (3 of 4) \| *Parent task:* TF-1 (SW-118) \| *Estimate:* 1 d \| *Module:* testing
+*Order:* after TF-1.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TF-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-118.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*FakeUserApiTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*FakeUserApiTest'}} exits 0.","SW-118","v2-rewrite","testing","fakes","tier-1-rc","task-tf-1","subtask-tf-1-3","","","2026-12-04","1728000"
+"TF-1.4: FakeConformanceTest, base test classes and the fake fallback auto-configuration","Subtask","*Subtask:* TF-1.4 (4 of 4) \| *Parent task:* TF-1 (SW-118) \| *Estimate:* 0.5 d \| *Module:* testing
+*Order:* after TF-1.3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TF-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-118.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*FakeConformanceTest' \-\-tests '\*FakeContractsAutoConfigurationTest'}} exits 0 and {{FakeConformanceTest}} fails when a fake is removed from {{specs/fakes.csv}}
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*FakeConformanceTest' \-\-tests '\*FakeContractsAutoConfigurationTest'}} exits 0 and {{FakeConformanceTest}} fails when a fake is removed from {{specs/fakes.csv}}.","SW-118","v2-rewrite","testing","fakes","tier-1-rc","task-tf-1","subtask-tf-1-4","","","2026-12-04","864000"
+"BILL-04.1: PenaltyRules.evaluate and PenaltyResult (R3 steps 1-4, Q1)","Subtask","*Subtask:* BILL-04.1 (1 of 2) \| *Parent task:* BILL-04 (SW-119) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* first subtask of BILL-04
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-04.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-119.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*PenaltyRulesTest'}} exits 0 for C09-C21, C18b
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*PenaltyRulesTest'}} exits 0 for C09-C21, C18b.","SW-119","v2-rewrite","billing","tier-1-rc","task-bill-04","subtask-bill-04-1","","","","2026-12-04","1728000"
+"BILL-04.2: PenaltyRules.pairs (R4), rounding, C46 and architecture rule","Subtask","*Subtask:* BILL-04.2 (2 of 2) \| *Parent task:* BILL-04 (SW-119) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-04.1 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-04.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-119.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*PenaltyRulesTest' \-\-tests '\*ArchitectureTests'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*PenaltyRulesTest' \-\-tests '\*ArchitectureTests'}} exits 0.","SW-119","v2-rewrite","billing","tier-1-rc","task-bill-04","subtask-bill-04-2","","","","2026-12-04","1728000"
+"BILL-01.1: Module package-info contents, BillingProperties, ModuleCatalog order check","Subtask","*Subtask:* BILL-01.1 (1 of 2) \| *Parent task:* BILL-01 (SW-120) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* first subtask of BILL-01
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-01.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-120.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*ModularityTests' \-\-tests '\*AllowedEdgesTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*ModularityTests' \-\-tests '\*AllowedEdgesTest'}} exits 0.","SW-120","v2-rewrite","billing","tier-1-rc","task-bill-01","subtask-bill-01-1","","","","2026-12-04","1728000"
+"BILL-01.2: BillingFlywayIT, BillingRlsIT (I07), SchemaCheckTest","Subtask","*Subtask:* BILL-01.2 (2 of 2) \| *Parent task:* BILL-01 (SW-120) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-01.1 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-01.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-120.
+
+h2. Acceptance check
+
+{{./gradlew :app:integrationTest \-\-tests '\*BillingFlywayIT' \-\-tests '\*BillingRlsIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew :app:integrationTest \-\-tests '\*BillingFlywayIT' \-\-tests '\*BillingRlsIT'}} exits 0.","SW-120","v2-rewrite","billing","tier-1-rc","task-bill-01","subtask-bill-01-2","","","","2026-12-04","1728000"
+"INV-1.1: Module package-info, Flyway V1..V3 on empty DB, AbstractInventoryIT, InventoryRlsIT","Subtask","*Subtask:* INV-1.1 (1 of 3) \| *Parent task:* INV-1 (SW-121) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* first subtask of INV-1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-121.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*InventoryRlsIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*InventoryRlsIT'}} exits 0.","SW-121","v2-rewrite","inventory","tier-1-rc","task-inv-1","subtask-inv-1-1","","","","2026-12-04","1728000"
+"INV-1.2: DocumentSequence.reserve with atomic UPDATE RETURNING and DocumentSequenceIT","Subtask","*Subtask:* INV-1.2 (2 of 3) \| *Parent task:* INV-1 (SW-121) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* after INV-1.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-121.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*DocumentSequenceIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*DocumentSequenceIT'}} exits 0.","SW-121","v2-rewrite","inventory","tier-1-rc","task-inv-1","subtask-inv-1-2","","","","2026-12-04","1728000"
+"INV-1.3: DocType and format rule with DocumentSequenceFormatTest","Subtask","*Subtask:* INV-1.3 (3 of 3) \| *Parent task:* INV-1 (SW-121) \| *Estimate:* 0.5 d \| *Module:* inventory
+*Order:* after INV-1.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-121.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*DocumentSequenceFormatTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*DocumentSequenceFormatTest'}} exits 0.","SW-121","v2-rewrite","inventory","tier-1-rc","task-inv-1","subtask-inv-1-3","","","","2026-12-04","864000"
+"LG-1.1: Flyway order, balance trigger and compat exemption tests","Subtask","*Subtask:* LG-1.1 (1 of 2) \| *Parent task:* LG-1 (SW-122) \| *Estimate:* 1 d \| *Module:* ledger
+*Order:* first subtask of LG-1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-122.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*LedgerSchemaIT.flywayAppliesAfterPlatform' \-\-tests '\*LedgerSchemaIT.unbalancedPairRejected23514' \-\-tests '\*LedgerSchemaIT.compatFlaggedEntryExempt'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*LedgerSchemaIT.flywayAppliesAfterPlatform' \-\-tests '\*LedgerSchemaIT.unbalancedPairRejected23514' \-\-tests '\*LedgerSchemaIT.compatFlaggedEntryExempt'}} exits 0.","SW-122","v2-rewrite","ledger","schema","tier-1-rc","task-lg-1","subtask-lg-1-1","","","2026-12-04","1728000"
+"LG-1.2: Immutability, app-role privileges, AGENT zero amount and RLS fail-closed tests","Subtask","*Subtask:* LG-1.2 (2 of 2) \| *Parent task:* LG-1 (SW-122) \| *Estimate:* 1 d \| *Module:* ledger
+*Order:* after LG-1.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-122.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*LedgerSchemaIT'}} exits 0 and {{bash tools/ci/check-schema.sh}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*LedgerSchemaIT'}} exits 0 and {{bash tools/ci/check-schema.sh}} exits 0.","SW-122","v2-rewrite","ledger","schema","tier-1-rc","task-lg-1","subtask-lg-1-2","","","2026-12-04","1728000"
+"PI-04.1: TenantContextImpl, datasource, transaction wrapper, DataSourceConfig with RunAsIT and P-004","Subtask","*Subtask:* PI-04.1 (1 of 2) \| *Parent task:* PI-04 (SW-123) \| *Estimate:* 1 d \| *Module:* platform
+*Order:* first subtask of PI-04
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-04.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-123.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*RunAsIT'}} exits 0 and the P-004 count test passes
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*RunAsIT'}} exits 0 and the P-004 count test passes.","SW-123","v2-rewrite","platform","tenancy","tier-1-rc","task-pi-04","subtask-pi-04-1","","","2026-12-04","1728000"
+"PI-04.2: TenantStepListener, probe migration, RlsIT and ArchUnit rule 9 with negative fixture","Subtask","*Subtask:* PI-04.2 (2 of 2) \| *Parent task:* PI-04 (SW-123) \| *Estimate:* 1 d \| *Module:* platform
+*Order:* after PI-04.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-04.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-123.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*RlsIT'}} and {{./gradlew test \-\-tests '\*ArchitectureTests'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*RlsIT'}} and {{./gradlew test \-\-tests '\*ArchitectureTests'}} exit 0.","SW-123","v2-rewrite","platform","tenancy","tier-1-rc","task-pi-04","subtask-pi-04-2","","","2026-12-04","1728000"
+"CUST-1.1: Module package-info files, named interfaces and empty internal packages","Subtask","*Subtask:* CUST-1.1 (1 of 2) \| *Parent task:* CUST-1 (SW-125) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* first subtask of CUST-1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-125.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*ModularityTests' \-\-tests '\*AllowedEdgesTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*ModularityTests' \-\-tests '\*AllowedEdgesTest'}} exits 0.","SW-125","v2-rewrite","customers","schema","tier-1-rc","task-cust-1","subtask-cust-1-1","","","2026-12-04","1728000"
+"CUST-1.2: PostgresIT base, SchemaIT and RlsCoverageIT over all 29 tables","Subtask","*Subtask:* CUST-1.2 (2 of 2) \| *Parent task:* CUST-1 (SW-125) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-1.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-125.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*SchemaIT' \-\-tests '\*RlsCoverageIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*SchemaIT' \-\-tests '\*RlsCoverageIT'}} exits 0.","SW-125","v2-rewrite","customers","schema","tier-1-rc","task-cust-1","subtask-cust-1-2","","","2026-12-04","1728000"
+"PI-05.1: Filter chain, JWT converter, authorization manager, current principal, problem 401/403, test tokens, I-SEC-001..009/011, property test","Subtask","*Subtask:* PI-05.1 (1 of 2) \| *Parent task:* PI-05 (SW-126) \| *Estimate:* 1 d \| *Module:* platform
+*Order:* first subtask of PI-05
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-05.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-126.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*SecurityIT'}} passes I-SEC-001..009 and 011; {{PermissionMatrixPropertyTest}} green
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*SecurityIT'}} passes I-SEC-001..009 and 011; {{PermissionMatrixPropertyTest}} green.","SW-126","v2-rewrite","platform","security","tier-1-rc","task-pi-05","subtask-pi-05-1","","","2026-12-04","1728000"
+"PI-05.2: CORS, MDC filter, READ_ERROR_STACK enrichment, I-SEC-010/012, U-ERR-003/004, ArchUnit rules 11 and 12","Subtask","*Subtask:* PI-05.2 (2 of 2) \| *Parent task:* PI-05 (SW-126) \| *Estimate:* 1 d \| *Module:* platform
+*Order:* after PI-05.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-05.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-126.
+
+h2. Acceptance check
+
+{{./gradlew test}} and {{./gradlew integrationTest \-\-tests '\*SecurityIT'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew test}} and {{./gradlew integrationTest \-\-tests '\*SecurityIT'}} exit 0.","SW-126","v2-rewrite","platform","security","tier-1-rc","task-pi-05","subtask-pi-05-2","","","2026-12-04","1728000"
+"TF-2.1: FakePostingApi with idempotency, recorded commands and its unit test","Subtask","*Subtask:* TF-2.1 (1 of 3) \| *Parent task:* TF-2 (SW-129) \| *Estimate:* 1 d \| *Module:* testing
+*Order:* first subtask of TF-2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TF-2.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-129.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*FakePostingApiTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*FakePostingApiTest'}} exits 0.","SW-129","v2-rewrite","ledger","testing","fakes","tier-1-rc","task-tf-2","subtask-tf-2-1","","2026-12-11","1728000"
+"TF-2.2: FakeBalanceQuery (all methods), FakeStatementQuery, FakePeriodApi","Subtask","*Subtask:* TF-2.2 (2 of 3) \| *Parent task:* TF-2 (SW-129) \| *Estimate:* 1 d \| *Module:* testing
+*Order:* after TF-2.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TF-2.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-129.
+
+h2. Acceptance check
+
+{{./gradlew compileTestFixturesJava}} exits 0 and the three classes implement every contract method
+
+h2. Done when
+
+* ☐ {{./gradlew compileTestFixturesJava}} exits 0 and the three classes implement every contract method.","SW-129","v2-rewrite","ledger","testing","fakes","tier-1-rc","task-tf-2","subtask-tf-2-2","","2026-12-11","1728000"
+"TF-2.3: Sequence, registry, chart, P&L and LedgerDirectory fakes; conformance green","Subtask","*Subtask:* TF-2.3 (3 of 3) \| *Parent task:* TF-2 (SW-129) \| *Estimate:* 1 d \| *Module:* testing
+*Order:* after TF-2.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TF-2.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-129.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*FakeConformanceTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*FakeConformanceTest'}} exits 0.","SW-129","v2-rewrite","ledger","testing","fakes","tier-1-rc","task-tf-2","subtask-tf-2-3","","2026-12-11","1728000"
+"CUST-2.1: FakeConnectionQuery, FakeTariffQuery, FakeReadingQuery with their CustomersFakesTest cases","Subtask","*Subtask:* CUST-2.1 (1 of 3) \| *Parent task:* CUST-2 (SW-130) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* first subtask of CUST-2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-2.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-130.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*CustomersFakesTest'}} exits 0 for the three fakes
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*CustomersFakesTest'}} exits 0 for the three fakes.","SW-130","v2-rewrite","customers","fakes","tier-1-rc","task-cust-2","subtask-cust-2-1","","","2026-12-11","1728000"
+"CUST-2.2: FakeChargePlanQuery, FakeChargePlanPosting, FakePartyQuery with their test cases","Subtask","*Subtask:* CUST-2.2 (2 of 3) \| *Parent task:* CUST-2 (SW-130) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-2.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-2.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-130.
+
+h2. Acceptance check
+
+{{chargePlanPostingRecordsCalls}} and the party/plan cases pass
+
+h2. Done when
+
+* ☐ {{chargePlanPostingRecordsCalls}} and the party/plan cases pass.","SW-130","v2-rewrite","customers","fakes","tier-1-rc","task-cust-2","subtask-cust-2-2","","","2026-12-11","1728000"
+"CUST-2.3: FakeMeterReadingApi, lifecycle, selection and complaint fakes; conformance green","Subtask","*Subtask:* CUST-2.3 (3 of 3) \| *Parent task:* CUST-2 (SW-130) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-2.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-2.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-130.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*FakeConformanceTest' \-\-tests '\*CustomersFakesTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*FakeConformanceTest' \-\-tests '\*CustomersFakesTest'}} exits 0.","SW-130","v2-rewrite","customers","fakes","tier-1-rc","task-cust-2","subtask-cust-2-3","","","2026-12-11","1728000"
+"BILL-06.1: Bill aggregate with R10 methods and BillTest","Subtask","*Subtask:* BILL-06.1 (1 of 2) \| *Parent task:* BILL-06 (SW-131) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* first subtask of BILL-06
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-06.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-131.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*BillTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*BillTest'}} exits 0.","SW-131","v2-rewrite","billing","tier-1-rc","task-bill-06","subtask-bill-06-1","","","","2026-12-11","1728000"
+"BILL-06.2: BillCalculator.calculate, C23-C45 rows, P1/P2/P4, coverage gate","Subtask","*Subtask:* BILL-06.2 (2 of 2) \| *Parent task:* BILL-06 (SW-131) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-06.1 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-06.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-131.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*BillCalculatorTest' \-\-tests '\*BillCalculatorPropertiesTest' jacocoTestCoverageVerification}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*BillCalculatorTest' \-\-tests '\*BillCalculatorPropertiesTest' jacocoTestCoverageVerification}} exits 0.","SW-131","v2-rewrite","billing","tier-1-rc","task-bill-06","subtask-bill-06-2","","","","2026-12-11","1728000"
+"TM-01.1: testing-layers.gradle.kts with four extra layers, perfTest, retry and LayerSmoke tests","Subtask","*Subtask:* TM-01.1 (1 of 4) \| *Parent task:* TM-01 (SW-132) \| *Estimate:* 1 d \| *Module:* testing
+*Order:* first subtask of TM-01
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-01.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-132.
+
+h2. Acceptance check
+
+{{./gradlew tasks \-\-all}} lists the five tasks; {{\-\-tests '\*LayerSmoke\*'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew tasks \-\-all}} lists the five tasks; {{\-\-tests '\*LayerSmoke\*'}} exits 0.","SW-132","v2-rewrite","testing","ci","tier-1-rc","task-tm-01","subtask-tm-01-1","","","2026-12-11","1728000"
+"TM-01.2: testFixtures helpers SharedContainers, TenantExtension, OrgFixture, Builders, clock, RawSql; AppRoleSecurityIT","Subtask","*Subtask:* TM-01.2 (2 of 4) \| *Parent task:* TM-01 (SW-132) \| *Estimate:* 1.5 d \| *Module:* testing
+*Order:* after TM-01.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-01.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-132.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*AppRoleSecurityIT' \-\-tests '\*SharedContainersSmokeIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*AppRoleSecurityIT' \-\-tests '\*SharedContainersSmokeIT'}} exits 0.","SW-132","v2-rewrite","testing","ci","tier-1-rc","task-tm-01","subtask-tm-01-2","","","2026-12-11","2592000"
+"TM-01.3: forbidden-apis, PIT config, check-mutation.sh, check-quarantine.sh and mutation CI job","Subtask","*Subtask:* TM-01.3 (3 of 4) \| *Parent task:* TM-01 (SW-132) \| *Estimate:* 1 d \| *Module:* testing
+*Order:* after TM-01.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-01.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-132.
+
+h2. Acceptance check
+
+{{./gradlew pitest}} and {{CheckMutationScriptTest}}, {{ForbiddenApisTest}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew pitest}} and {{CheckMutationScriptTest}}, {{ForbiddenApisTest}} exit 0.","SW-132","v2-rewrite","testing","ci","tier-1-rc","task-tm-01","subtask-tm-01-3","","","2026-12-11","1728000"
+"TM-01.4: check-perf-baseline.sh with its test and the report-only api-coverage-report job","Subtask","*Subtask:* TM-01.4 (4 of 4) \| *Parent task:* TM-01 (SW-132) \| *Estimate:* 1 d \| *Module:* testing
+*Order:* after TM-01.3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-01.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-132.
+
+h2. Acceptance check
+
+{{bash tools/test/check-perf-baseline-test.sh}} exits 0
+
+h2. Done when
+
+* ☐ {{bash tools/test/check-perf-baseline-test.sh}} exits 0.","SW-132","v2-rewrite","testing","ci","tier-1-rc","task-tm-01","subtask-tm-01-4","","","2026-12-11","1728000"
+"LG-2.1: FixedAccountCatalog and named-interface package-info files with unit tests","Subtask","*Subtask:* LG-2.1 (1 of 3) \| *Parent task:* LG-2 (SW-135) \| *Estimate:* 1 d \| *Module:* ledger
+*Order:* first subtask of LG-2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-2.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-135.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*FixedAccountCatalogTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*FixedAccountCatalogTest'}} exits 0.","SW-135","v2-rewrite","ledger","registry","tier-1-rc","task-lg-2","subtask-lg-2-1","","","2026-12-11","1728000"
+"LG-2.2: AccountRepository and AccountRegistryService with AccountRegistryServiceIT","Subtask","*Subtask:* LG-2.2 (2 of 3) \| *Parent task:* LG-2 (SW-135) \| *Estimate:* 1 d \| *Module:* ledger
+*Order:* after LG-2.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-2.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-135.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*AccountRegistryServiceIT'}} exits 0 (I-REG-1, I-REG-3)
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*AccountRegistryServiceIT'}} exits 0 (I-REG-1, I-REG-3).","SW-135","v2-rewrite","ledger","registry","tier-1-rc","task-lg-2","subtask-lg-2-2","","","2026-12-11","1728000"
+"LG-2.3: ChartSeeder under advisory lock and LedgerArchitectureTest import rule","Subtask","*Subtask:* LG-2.3 (3 of 3) \| *Parent task:* LG-2 (SW-135) \| *Estimate:* 1 d \| *Module:* ledger
+*Order:* after LG-2.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-2.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-135.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*ChartSeederTest' \-\-tests '\*LedgerArchitectureTest'}} exits 0 and I-REG-2 passes
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*ChartSeederTest' \-\-tests '\*LedgerArchitectureTest'}} exits 0 and I-REG-2 passes.","SW-135","v2-rewrite","ledger","registry","tier-1-rc","task-lg-2","subtask-lg-2-3","","","2026-12-11","1728000"
+"CUST-3.1: CodeType, CodeFormatPolicy and LegacyCodeFormatter with LegacyCodeFormatterTest","Subtask","*Subtask:* CUST-3.1 (1 of 3) \| *Parent task:* CUST-3 (SW-136) \| *Estimate:* 0.5 d \| *Module:* customers
+*Order:* first subtask of CUST-3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-3.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-136.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*LegacyCodeFormatterTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*LegacyCodeFormatterTest'}} exits 0.","SW-136","v2-rewrite","customers","tier-1-rc","task-cust-3","subtask-cust-3-1","","","","2026-12-11","864000"
+"CUST-3.2: EntityIdStore and CodeAllocator atomic block allocation with concurrency IT","Subtask","*Subtask:* CUST-3.2 (2 of 3) \| *Parent task:* CUST-3 (SW-136) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-3.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-3.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-136.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*CodeAllocatorConcurrencyIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*CodeAllocatorConcurrencyIT'}} exits 0.","SW-136","v2-rewrite","customers","tier-1-rc","task-cust-3","subtask-cust-3-2","","","","2026-12-11","1728000"
+"CUST-3.3: IdStoreController PUT and GET endpoints with IdStoreControllerIT and IdStoreReadApiIT","Subtask","*Subtask:* CUST-3.3 (3 of 3) \| *Parent task:* CUST-3 (SW-136) \| *Estimate:* 0.5 d \| *Module:* customers
+*Order:* after CUST-3.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-3.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-136.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*IdStoreControllerIT' \-\-tests '\*IdStoreReadApiIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*IdStoreControllerIT' \-\-tests '\*IdStoreReadApiIT'}} exits 0.","SW-136","v2-rewrite","customers","tier-1-rc","task-cust-3","subtask-cust-3-3","","","","2026-12-11","864000"
+"CUST-5.1: TariffCalculator port with TariffCalculatorTest T1..T9 and jqwik properties","Subtask","*Subtask:* CUST-5.1 (1 of 3) \| *Parent task:* CUST-5 (SW-137) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* first subtask of CUST-5
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-5.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-137.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*TariffCalculatorTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*TariffCalculatorTest'}} exits 0.","SW-137","v2-rewrite","customers","calc","tier-1-rc","task-cust-5","subtask-cust-5-1","","","2026-12-11","1728000"
+"CUST-5.2: TariffService, TariffRateValidator, TariffRepository and TariffQuery","Subtask","*Subtask:* CUST-5.2 (2 of 3) \| *Parent task:* CUST-5 (SW-137) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-5.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-5.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-137.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*TariffServiceIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*TariffServiceIT'}} exits 0.","SW-137","v2-rewrite","customers","calc","tier-1-rc","task-cust-5","subtask-cust-5-2","","","2026-12-11","1728000"
+"CUST-5.3: TariffController CRUD, TariffServiceIT, TariffQueryCountIT","Subtask","*Subtask:* CUST-5.3 (3 of 3) \| *Parent task:* CUST-5 (SW-137) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-5.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-5.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-137.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*TariffQueryCountIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*TariffQueryCountIT'}} exits 0.","SW-137","v2-rewrite","customers","calc","tier-1-rc","task-cust-5","subtask-cust-5-3","","","2026-12-11","1728000"
+"INV-2.1: Unit and ProductCategory services, repositories, controllers and their API rows","Subtask","*Subtask:* INV-2.1 (1 of 2) \| *Parent task:* INV-2 (SW-138) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* first subtask of INV-2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-2.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-138.
+
+h2. Acceptance check
+
+IT-API-INV-07..10 methods of {{InventoryApiIT}} pass
+
+h2. Done when
+
+* ☐ IT-API-INV-07..10 methods of {{InventoryApiIT}} pass.","SW-138","v2-rewrite","inventory","tier-1-rc","task-inv-2","subtask-inv-2-1","","","","2026-12-11","1728000"
+"INV-2.2: ProductService CRUD, soft delete guard, lookup keyset, balance, ProductApiIT","Subtask","*Subtask:* INV-2.2 (2 of 2) \| *Parent task:* INV-2 (SW-138) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* after INV-2.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-2.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-138.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ProductApiIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ProductApiIT'}} exits 0.","SW-138","v2-rewrite","inventory","tier-1-rc","task-inv-2","subtask-inv-2-2","","","","2026-12-11","1728000"
+"INV-3.1: StockEngine.apply per A5 with lock order, conditional UPDATE, balances; StockEngineIT","Subtask","*Subtask:* INV-3.1 (1 of 3) \| *Parent task:* INV-3 (SW-139) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* first subtask of INV-3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-3.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-139.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*StockEngineIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*StockEngineIT'}} exits 0.","SW-139","v2-rewrite","inventory","tier-1-rc","task-inv-3","subtask-inv-3-1","","","","2026-12-18","1728000"
+"INV-3.2: Concurrency and property tests, ArchUnit onlyStockEngineWritesStockTables","Subtask","*Subtask:* INV-3.2 (2 of 3) \| *Parent task:* INV-3 (SW-139) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* after INV-3.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-3.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-139.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*StockConcurrencyIT'}} and {{./gradlew test \-\-tests '\*StockEnginePropertyTest' \-\-tests '\*ArchitectureTests'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*StockConcurrencyIT'}} and {{./gradlew test \-\-tests '\*StockEnginePropertyTest' \-\-tests '\*ArchitectureTests'}} exit 0.","SW-139","v2-rewrite","inventory","tier-1-rc","task-inv-3","subtask-inv-3-2","","","","2026-12-18","1728000"
+"INV-3.3: Stock queries, CSV stock report with cap, reconciliation job and endpoint","Subtask","*Subtask:* INV-3.3 (3 of 3) \| *Parent task:* INV-3 (SW-139) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* after INV-3.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-3.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-139.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*StockReconciliationIT'}} exits 0 and IT-API-INV-11..13, 35 pass
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*StockReconciliationIT'}} exits 0 and IT-API-INV-11..13, 35 pass.","SW-139","v2-rewrite","inventory","tier-1-rc","task-inv-3","subtask-inv-3-3","","","","2026-12-18","1728000"
+"CUST-4.1: NicConverter with NicConverterTest and duplicate-NIC rule","Subtask","*Subtask:* CUST-4.1 (1 of 3) \| *Parent task:* CUST-4 (SW-140) \| *Estimate:* 0.5 d \| *Module:* customers
+*Order:* first subtask of CUST-4
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-4.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-140.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*NicConverterTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*NicConverterTest'}} exits 0.","SW-140","v2-rewrite","customers","tier-1-rc","task-cust-4","subtask-cust-4-1","","","","2026-12-18","864000"
+"CUST-4.2: CustomerService create/update with UserApi, FileStorage, customer_log and events","Subtask","*Subtask:* CUST-4.2 (2 of 3) \| *Parent task:* CUST-4 (SW-140) \| *Estimate:* 1.5 d \| *Module:* customers
+*Order:* after CUST-4.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-4.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-140.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*CustomerServiceIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*CustomerServiceIT'}} exits 0.","SW-140","v2-rewrite","customers","tier-1-rc","task-cust-4","subtask-cust-4-2","","","","2026-12-18","2592000"
+"CUST-4.3: CustomerController endpoints, search and CustomerControllerIT","Subtask","*Subtask:* CUST-4.3 (3 of 3) \| *Parent task:* CUST-4 (SW-140) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-4.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-4.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-140.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*CustomerControllerIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*CustomerControllerIT'}} exits 0.","SW-140","v2-rewrite","customers","tier-1-rc","task-cust-4","subtask-cust-4-3","","","","2026-12-18","1728000"
+"PI-10.1: OrgService, OrgResolverImpl, OrgQueryImpl, code helper, Org and Package controllers, OrgIT, IT-API-IDEN-04..13","Subtask","*Subtask:* PI-10.1 (1 of 2) \| *Parent task:* PI-10 (SW-141) \| *Estimate:* 1 d \| *Module:* identity
+*Order:* first subtask of PI-10
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-10.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-141.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*OrgIT' \-\-tests '\*IdentityApiIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*OrgIT' \-\-tests '\*IdentityApiIT'}} exits 0.","SW-141","v2-rewrite","identity","tenancy","tier-1-rc","task-pi-10","subtask-pi-10-1","","","2026-12-18","1728000"
+"PI-10.2: TenantAccessFilter, TenantAccessIT, I-IDEM-007, ArchUnit 9/11/14, OpenAPI snapshot","Subtask","*Subtask:* PI-10.2 (2 of 2) \| *Parent task:* PI-10 (SW-141) \| *Estimate:* 1 d \| *Module:* identity
+*Order:* after PI-10.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-10.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-141.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*TenantAccessIT' \-\-tests '\*IdempotencyIT'}} and {{./gradlew test}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*TenantAccessIT' \-\-tests '\*IdempotencyIT'}} and {{./gradlew test}} exit 0.","SW-141","v2-rewrite","identity","tenancy","tier-1-rc","task-pi-10","subtask-pi-10-2","","","2026-12-18","1728000"
+"BILL-07.1: RunPlanner, repositories, PlanIdempotencyIT and RunPlannerTest","Subtask","*Subtask:* BILL-07.1 (1 of 2) \| *Parent task:* BILL-07 (SW-142) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* first subtask of BILL-07
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-07.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-142.
+
+h2. Acceptance check
+
+{{./gradlew test integrationTest \-\-tests '\*RunPlannerTest' \-\-tests '\*PlanIdempotencyIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test integrationTest \-\-tests '\*RunPlannerTest' \-\-tests '\*PlanIdempotencyIT'}} exits 0.","SW-142","v2-rewrite","billing","tier-1-rc","task-bill-07","subtask-bill-07-1","","","","2026-12-18","1728000"
+"BILL-07.2: BillRunController endpoints, status map, legacy aliases, BillRunControllerIT (I05)","Subtask","*Subtask:* BILL-07.2 (2 of 2) \| *Parent task:* BILL-07 (SW-142) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-07.1 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-07.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-142.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*BillRunControllerIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*BillRunControllerIT'}} exits 0.","SW-142","v2-rewrite","billing","tier-1-rc","task-bill-07","subtask-bill-07-2","","","","2026-12-18","1728000"
+"NOT-1.1: Module package-info, Flyway V1..V2, NotificationsRlsIT","Subtask","*Subtask:* NOT-1.1 (1 of 3) \| *Parent task:* NOT-1 (SW-143) \| *Estimate:* 1 d \| *Module:* notifications
+*Order:* first subtask of NOT-1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/NOT-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-143.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*NotificationsRlsIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*NotificationsRlsIT'}} exits 0.","SW-143","v2-rewrite","notifications","tier-1-rc","task-not-1","subtask-not-1-1","","","","2026-12-18","1728000"
+"NOT-1.2: SmsSettings, SmsSettingsService (encrypt, clear, keep), SmsSettingsController","Subtask","*Subtask:* NOT-1.2 (2 of 3) \| *Parent task:* NOT-1 (SW-143) \| *Estimate:* 1 d \| *Module:* notifications
+*Order:* after NOT-1.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/NOT-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-143.
+
+h2. Acceptance check
+
+IT-NOT-SET-01..04 methods of {{SmsSettingsIT}} pass
+
+h2. Done when
+
+* ☐ IT-NOT-SET-01..04 methods of {{SmsSettingsIT}} pass.","SW-143","v2-rewrite","notifications","tier-1-rc","task-not-1","subtask-not-1-2","","","","2026-12-18","1728000"
+"NOT-1.3: SmsSettingsIT with log capture and API rows IT-API-NOT-03..04","Subtask","*Subtask:* NOT-1.3 (3 of 3) \| *Parent task:* NOT-1 (SW-143) \| *Estimate:* 0.5 d \| *Module:* notifications
+*Order:* after NOT-1.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/NOT-1.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-143.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*SmsSettingsIT' \-\-tests '\*NotificationsApiIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*SmsSettingsIT' \-\-tests '\*NotificationsApiIT'}} exits 0.","SW-143","v2-rewrite","notifications","tier-1-rc","task-not-1","subtask-not-1-3","","","","2026-12-18","864000"
+"LG-3.1: Input validation, normalize, PayloadHasher, PeriodGuard, compat property, unit tests","Subtask","*Subtask:* LG-3.1 (1 of 4) \| *Parent task:* LG-3 (SW-145) \| *Estimate:* 1 d \| *Module:* ledger
+*Order:* first subtask of LG-3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-3.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-145.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*PayloadHasherTest' \-\-tests '\*PeriodRuleTest' \-\-tests '\*BalanceMathTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*PayloadHasherTest' \-\-tests '\*PeriodRuleTest' \-\-tests '\*BalanceMathTest'}} exits 0.","SW-145","v2-rewrite","ledger","posting","tier-1-rc","task-lg-3","subtask-lg-3-1","","","2026-12-23","1728000"
+"LG-3.2: Lock-ordered steps 2-7: idempotency pre-read, accounts, periods, balance rows, sequence lock","Subtask","*Subtask:* LG-3.2 (2 of 4) \| *Parent task:* LG-3 (SW-145) \| *Estimate:* 1.5 d \| *Module:* ledger
+*Order:* after LG-3.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-3.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-145.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*PostingServiceIT'}} exits 0 for I-POST-4, I-POST-5 and the closed-period case
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*PostingServiceIT'}} exits 0 for I-POST-4, I-POST-5 and the closed-period case.","SW-145","v2-rewrite","ledger","posting","tier-1-rc","task-lg-3","subtask-lg-3-2","","","2026-12-23","2592000"
+"LG-3.3: Steps 8-14: running balances, txn numbers, inserts, balance update, events, metrics; PostingServiceIT","Subtask","*Subtask:* LG-3.3 (3 of 4) \| *Parent task:* LG-3 (SW-145) \| *Estimate:* 1.5 d \| *Module:* ledger
+*Order:* after LG-3.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-3.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-145.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*PostingServiceTest'}} and {{./gradlew integrationTest \-\-tests '\*PostingServiceIT'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*PostingServiceTest'}} and {{./gradlew integrationTest \-\-tests '\*PostingServiceIT'}} exit 0.","SW-145","v2-rewrite","ledger","posting","tier-1-rc","task-lg-3","subtask-lg-3-3","","","2026-12-23","2592000"
+"LG-3.4: LedgerConcurrencyIT, LedgerInvariantsProperties and architecture rules","Subtask","*Subtask:* LG-3.4 (4 of 4) \| *Parent task:* LG-3 (SW-145) \| *Estimate:* 1 d \| *Module:* ledger
+*Order:* after LG-3.3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-3.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-145.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*LedgerConcurrencyIT'}} and {{./gradlew test \-\-tests '\*LedgerArchitectureTest' \-\-tests '\*LedgerInvariantsProperties'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*LedgerConcurrencyIT'}} and {{./gradlew test \-\-tests '\*LedgerArchitectureTest' \-\-tests '\*LedgerInvariantsProperties'}} exit 0.","SW-145","v2-rewrite","ledger","posting","tier-1-rc","task-lg-3","subtask-lg-3-4","","","2026-12-23","1728000"
+"INV-4.1: Opening stock in ProductService.create with StockEngine and OPENING_STOCK posting","Subtask","*Subtask:* INV-4.1 (1 of 4) \| *Parent task:* INV-4 (SW-146) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* first subtask of INV-4
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-4.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-146.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*OpeningStockIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*OpeningStockIT'}} exits 0.","SW-146","v2-rewrite","inventory","tier-1-rc","task-inv-4","subtask-inv-4-1","","","","2026-12-23","1728000"
+"INV-4.2: PurchaseOrderService create/list/get/status machine and controller","Subtask","*Subtask:* INV-4.2 (2 of 4) \| *Parent task:* INV-4 (SW-146) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* after INV-4.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-4.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-146.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*PurchaseOrderIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*PurchaseOrderIT'}} exits 0.","SW-146","v2-rewrite","inventory","tier-1-rc","task-inv-4","subtask-inv-4-2","","","","2026-12-23","1728000"
+"INV-4.3: GrnService.create with batches, movements, GRN posting, GrnReceived","Subtask","*Subtask:* INV-4.3 (3 of 4) \| *Parent task:* INV-4 (SW-146) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* after INV-4.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-4.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-146.
+
+h2. Acceptance check
+
+IT-INV-GRN-01..05 methods of {{GrnIT}} pass
+
+h2. Done when
+
+* ☐ IT-INV-GRN-01..05 methods of {{GrnIT}} pass.","SW-146","v2-rewrite","inventory","tier-1-rc","task-inv-4","subtask-inv-4-3","","","","2026-12-23","1728000"
+"INV-4.4: GrnSummaryService, grns/with-po, GRN list/get, idempotency replay, API rows","Subtask","*Subtask:* INV-4.4 (4 of 4) \| *Parent task:* INV-4 (SW-146) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* after INV-4.3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-4.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-146.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*GrnIT'}} and {{./gradlew test \-\-tests '\*FakeConformanceTest'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*GrnIT'}} and {{./gradlew test \-\-tests '\*FakeConformanceTest'}} exit 0.","SW-146","v2-rewrite","inventory","tier-1-rc","task-inv-4","subtask-inv-4-4","","","","2026-12-23","1728000"
+"BILL-08.1: Job config, zone partitioner, tenant step listener, PendingItemReader (keyset)","Subtask","*Subtask:* BILL-08.1 (1 of 4) \| *Parent task:* BILL-08 (SW-147) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* first subtask of BILL-08
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-08.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-147.
+
+h2. Acceptance check
+
+partition and reader cases of {{BillRunJobIT}} exit 0
+
+h2. Done when
+
+* ☐ partition and reader cases of {{BillRunJobIT}} exit 0.","SW-147","v2-rewrite","billing","tier-1-rc","task-bill-08","subtask-bill-08-1","","","","2026-12-23","1728000"
+"BILL-08.2: ChunkSnapshotLoader with the bulk calls and BillChunkProcessor","Subtask","*Subtask:* BILL-08.2 (2 of 4) \| *Parent task:* BILL-08 (SW-147) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-08.1 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-08.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-147.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*BillChunkProcessorTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*BillChunkProcessorTest'}} exits 0.","SW-147","v2-rewrite","billing","tier-1-rc","task-bill-08","subtask-bill-08-2","","","","2026-12-23","1728000"
+"BILL-08.3: BillChunkWriter (steps a-g), existing-bill detection, finish status","Subtask","*Subtask:* BILL-08.3 (3 of 4) \| *Parent task:* BILL-08 (SW-147) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-08.2 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-08.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-147.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*BillRunJobIT' \-\-tests '\*IdempotentRerunIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*BillRunJobIT' \-\-tests '\*IdempotentRerunIT'}} exits 0.","SW-147","v2-rewrite","billing","tier-1-rc","task-bill-08","subtask-bill-08-3","","","","2026-12-23","1728000"
+"BILL-08.4: BillRunJobIT, IdempotentRerunIT, NPlusOneGuardIT, BillRunOutboxIT","Subtask","*Subtask:* BILL-08.4 (4 of 4) \| *Parent task:* BILL-08 (SW-147) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-08.3 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-08.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-147.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*NPlusOneGuardIT' \-\-tests '\*BillRunOutboxIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*NPlusOneGuardIT' \-\-tests '\*BillRunOutboxIT'}} exits 0.","SW-147","v2-rewrite","billing","tier-1-rc","task-bill-08","subtask-bill-08-4","","","","2026-12-23","1728000"
+"PI-15.1: GeographyService, seven geography controllers, GeographyIT (except I-GEO-006), IT-API-IDEN-30..36","Subtask","*Subtask:* PI-15.1 (1 of 2) \| *Parent task:* PI-15 (SW-148) \| *Estimate:* 1.5 d \| *Module:* identity
+*Order:* first subtask of PI-15
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-15.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-148.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*GeographyIT'}} and the IT-API-IDEN-30..36 methods pass
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*GeographyIT'}} and the IT-API-IDEN-30..36 methods pass.","SW-148","v2-rewrite","identity","tier-1-rc","task-pi-15","subtask-pi-15-1","","","","2026-12-23","2592000"
+"PI-15.2: GeographyQueryImpl, complaint endpoint and query, I-GEO-006, I-CMP-001/002, IT-API-IDEN-48, E2E-IDEN-08","Subtask","*Subtask:* PI-15.2 (2 of 2) \| *Parent task:* PI-15 (SW-148) \| *Estimate:* 0.5 d \| *Module:* identity
+*Order:* after PI-15.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-15.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-148.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ComplaintIT'}} and {{./gradlew e2eTest \-\-tests '\*GeographyE2E'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ComplaintIT'}} and {{./gradlew e2eTest \-\-tests '\*GeographyE2E'}} exit 0.","SW-148","v2-rewrite","identity","tier-1-rc","task-pi-15","subtask-pi-15-2","","","","2026-12-23","864000"
+"PI-12.1: IdentityProviderPort, Firebase adapter, FakeIdentityProvider and IdpIT","Subtask","*Subtask:* PI-12.1 (1 of 3) \| *Parent task:* PI-12 (SW-149) \| *Estimate:* 1 d \| *Module:* identity
+*Order:* first subtask of PI-12
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-12.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-149.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*IdpIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*IdpIT'}} exits 0.","SW-149","v2-rewrite","identity","tier-1-rc","task-pi-12","subtask-pi-12-1","","","","2026-12-23","1728000"
+"PI-12.2: UserService, OriginValidator, UserController with I-USER-001..009/012/013, U-ORIGIN-001, P-008","Subtask","*Subtask:* PI-12.2 (2 of 3) \| *Parent task:* PI-12 (SW-149) \| *Estimate:* 1 d \| *Module:* identity
+*Order:* after PI-12.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-12.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-149.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*UserIT'}} passes those ids and {{./gradlew test}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*UserIT'}} passes those ids and {{./gradlew test}} exits 0.","SW-149","v2-rewrite","identity","tier-1-rc","task-pi-12","subtask-pi-12-2","","","","2026-12-23","1728000"
+"PI-12.3: ObserverController, UserApiImpl, I-USER-010/011, IT-API-IDEN-14..22, E2E-IDEN-06","Subtask","*Subtask:* PI-12.3 (3 of 3) \| *Parent task:* PI-12 (SW-149) \| *Estimate:* 0.5 d \| *Module:* identity
+*Order:* after PI-12.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-12.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-149.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*IdentityApiIT'}} and {{./gradlew e2eTest \-\-tests '\*UserE2E'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*IdentityApiIT'}} and {{./gradlew e2eTest \-\-tests '\*UserE2E'}} exit 0.","SW-149","v2-rewrite","identity","tier-1-rc","task-pi-12","subtask-pi-12-3","","","","2026-12-23","864000"
+"CUST-6.1: ConnectionService create/update, PremisesNumberShifter, connection payment with InstallmentSplitter","Subtask","*Subtask:* CUST-6.1 (1 of 4) \| *Parent task:* CUST-6 (SW-150) \| *Estimate:* 1.5 d \| *Module:* customers
+*Order:* first subtask of CUST-6
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-6.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-150.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*PremisesNumberShifterTest'}} and {{./gradlew integrationTest \-\-tests '\*ConnectionServiceIT'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*PremisesNumberShifterTest'}} and {{./gradlew integrationTest \-\-tests '\*ConnectionServiceIT'}} exit 0.","SW-150","v2-rewrite","customers","tier-1-rc","task-cust-6","subtask-cust-6-1","","","","2026-12-31","2592000"
+"CUST-6.2: Transfer, beneficiaries, documents and ConnectionAuditListener with ConnectionAuditIT","Subtask","*Subtask:* CUST-6.2 (2 of 4) \| *Parent task:* CUST-6 (SW-150) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-6.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-6.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-150.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ConnectionAuditIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ConnectionAuditIT'}} exits 0.","SW-150","v2-rewrite","customers","tier-1-rc","task-cust-6","subtask-cust-6-2","","","","2026-12-31","1728000"
+"CUST-6.3: ConnectionQueryService core methods, ConnectionSearchSpec, pageBillable walk, QueryCountIT","Subtask","*Subtask:* CUST-6.3 (3 of 4) \| *Parent task:* CUST-6 (SW-150) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-6.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-6.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-150.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ConnectionPageBillableIT' \-\-tests '\*QueryCountIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ConnectionPageBillableIT' \-\-tests '\*QueryCountIT'}} exits 0.","SW-150","v2-rewrite","customers","tier-1-rc","task-cust-6","subtask-cust-6-3","","","","2026-12-31","1728000"
+"CUST-6.4: pageReport, documentCounts, GeographyGuardImpl and ConnectionController endpoints","Subtask","*Subtask:* CUST-6.4 (4 of 4) \| *Parent task:* CUST-6 (SW-150) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-6.3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-6.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-150.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ConnectionReportIT' \-\-tests '\*DocCountIT' \-\-tests '\*GeographyGuardIT' \-\-tests '\*ConnectionIdsApiIT' \-\-tests '\*ConnectionContactNumbersApiIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ConnectionReportIT' \-\-tests '\*DocCountIT' \-\-tests '\*GeographyGuardIT' \-\-tests '\*ConnectionIdsApiIT' \-\-tests '\*ConnectionContactNumbersApiIT'}} exits 0.","SW-150","v2-rewrite","customers","tier-1-rc","task-cust-6","subtask-cust-6-4","","","","2026-12-31","1728000"
+"BILL-12.1: ReceiptService P1, P2 with codes, ReceiptPosted and list/get endpoints","Subtask","*Subtask:* BILL-12.1 (1 of 3) \| *Parent task:* BILL-12 (SW-151) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* first subtask of BILL-12
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-12.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-151.
+
+h2. Acceptance check
+
+{{PC-P01}}, {{PC-P02}} rows of {{PostingRecipesTest}} and {{ConcurrentReceiptsIT}} exit 0
+
+h2. Done when
+
+* ☐ {{PC-P01}}, {{PC-P02}} rows of {{PostingRecipesTest}} and {{ConcurrentReceiptsIT}} exit 0.","SW-151","v2-rewrite","billing","tier-1-rc","task-bill-12","subtask-bill-12-1","","","","2026-12-31","1728000"
+"BILL-12.2: Agent receipt P3 and P3b with credit and Q11 checks, AgentRulesIT","Subtask","*Subtask:* BILL-12.2 (2 of 3) \| *Parent task:* BILL-12 (SW-151) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-12.1 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-12.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-151.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*AgentRulesIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*AgentRulesIT'}} exits 0.","SW-151","v2-rewrite","billing","tier-1-rc","task-bill-12","subtask-bill-12-2","","","","2026-12-31","1728000"
+"BILL-12.3: ReceiptReversalService P4, repeat-reversal flag, reversal and idempotency ITs","Subtask","*Subtask:* BILL-12.3 (3 of 3) \| *Parent task:* BILL-12 (SW-151) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-12.2 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-12.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-151.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ReceiptReversalIT' \-\-tests '\*ReceiptIdempotencyIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ReceiptReversalIT' \-\-tests '\*ReceiptIdempotencyIT'}} exits 0.","SW-151","v2-rewrite","billing","tier-1-rc","task-bill-12","subtask-bill-12-3","","","","2026-12-31","1728000"
+"BILL-23.1: BillController and BillQueryService: list, open bill, by-billing-zones","Subtask","*Subtask:* BILL-23.1 (1 of 3) \| *Parent task:* BILL-23 (SW-152) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* first subtask of BILL-23
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-23.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-152.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*IdempotencyCoverageTest'}} exits 0 and list cases of {{BillPrintServiceTest}} pass
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*IdempotencyCoverageTest'}} exits 0 and list cases of {{BillPrintServiceTest}} pass.","SW-152","v2-rewrite","billing","tier-1-rc","task-bill-23","subtask-bill-23-1","","","","2026-12-31","1728000"
+"BILL-23.2: BillPrintService and BillPrintDataModel with population rules","Subtask","*Subtask:* BILL-23.2 (2 of 3) \| *Parent task:* BILL-23 (SW-152) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-23.1 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-23.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-152.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*BillPrintServiceTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*BillPrintServiceTest'}} exits 0.","SW-152","v2-rewrite","billing","tier-1-rc","task-bill-23","subtask-bill-23-2","","","","2026-12-31","1728000"
+"BILL-23.3: BillMonthWiseService (month-wise endpoints)","Subtask","*Subtask:* BILL-23.3 (3 of 3) \| *Parent task:* BILL-23 (SW-152) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-23.2 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-23.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-152.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*BillPrintServiceTest'}} exits 0 including its month-wise grouping cases
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*BillPrintServiceTest'}} exits 0 including its month-wise grouping cases.","SW-152","v2-rewrite","billing","tier-1-rc","task-bill-23","subtask-bill-23-3","","","","2026-12-31","1728000"
+"LG-7.1: ReferenceSequenceService and repository with unit, ownership and T-CON-5 tests","Subtask","*Subtask:* LG-7.1 (1 of 2) \| *Parent task:* LG-7 (SW-153) \| *Estimate:* 1 d \| *Module:* ledger
+*Order:* first subtask of LG-7
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-7.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-153.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*ReferenceSequenceTest' \-\-tests '\*ReferenceSequenceOwnershipTest'}} and {{./gradlew integrationTest \-\-tests '\*ReferenceSequenceIT'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*ReferenceSequenceTest' \-\-tests '\*ReferenceSequenceOwnershipTest'}} and {{./gradlew integrationTest \-\-tests '\*ReferenceSequenceIT'}} exit 0.","SW-153","v2-rewrite","ledger","sequences","tier-1-rc","task-lg-7","subtask-lg-7-1","","","2026-12-31","1728000"
+"LG-7.2: AGENT transactionLabel formatting in PostingService with AgentBookIT","Subtask","*Subtask:* LG-7.2 (2 of 2) \| *Parent task:* LG-7 (SW-153) \| *Estimate:* 1 d \| *Module:* ledger
+*Order:* after LG-7.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-7.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-153.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*AgentBookIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*AgentBookIT'}} exits 0.","SW-153","v2-rewrite","ledger","sequences","tier-1-rc","task-lg-7","subtask-lg-7-2","","","2026-12-31","1728000"
+"BILL-11.1: RecordReadingUseCase, batch use case, controller, mapper, unit tests","Subtask","*Subtask:* BILL-11.1 (1 of 2) \| *Parent task:* BILL-11 (SW-154) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* first subtask of BILL-11
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-11.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-154.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*RecordReadingUseCaseTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*RecordReadingUseCaseTest'}} exits 0.","SW-154","v2-rewrite","billing","tier-1-rc","task-bill-11","subtask-bill-11-1","","","","2026-12-31","1728000"
+"BILL-11.2: ReverseReadingUseCase and ReadingUseCasesIT (I10)","Subtask","*Subtask:* BILL-11.2 (2 of 2) \| *Parent task:* BILL-11 (SW-154) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-11.1 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-11.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-154.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ReadingUseCasesIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ReadingUseCasesIT'}} exits 0.","SW-154","v2-rewrite","billing","tier-1-rc","task-bill-11","subtask-bill-11-2","","","","2026-12-31","1728000"
+"CUST-10A.1: InstallmentSplitter for all kinds, RemainderPolicy, n=0 rule, InstallmentSplitterTest","Subtask","*Subtask:* CUST-10A.1 (1 of 3) \| *Parent task:* CUST-10A (SW-162) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* first subtask of CUST-10A
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-10A.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-162.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*InstallmentSplitterTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*InstallmentSplitterTest'}} exits 0.","SW-162","v2-rewrite","customers","plans","tier-2-post-rc","projected","task-cust-10a","subtask-cust-10a-1","","2027-01-07","1728000"
+"CUST-10A.2: PlanService, PlanFactory, PlanRepository for loans, funds, recoveries with SYNC events","Subtask","*Subtask:* CUST-10A.2 (2 of 3) \| *Parent task:* CUST-10A (SW-162) \| *Estimate:* 1.5 d \| *Module:* customers
+*Order:* after CUST-10A.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-10A.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-162.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*PlanServiceIT' \-\-tests '\*PlanAtomicityIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*PlanServiceIT' \-\-tests '\*PlanAtomicityIT'}} exits 0.","SW-162","v2-rewrite","customers","plans","tier-2-post-rc","projected","task-cust-10a","subtask-cust-10a-2","","2027-01-07","2592000"
+"CUST-10A.3: Loan, Fund, FundCategory, Recovery controllers (GET and fund-category routes) and fund-category PartyAccountChanged","Subtask","*Subtask:* CUST-10A.3 (3 of 3) \| *Parent task:* CUST-10A (SW-162) \| *Estimate:* 0.5 d \| *Module:* customers
+*Order:* after CUST-10A.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-10A.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-162.
+
+h2. Acceptance check
+
+fund-category and GET cases of {{PlanServiceIT}} pass and {{./gradlew integrationTest \-\-tests '\*FundCategoryByIdApiIT'}} exits 0
+
+h2. Done when
+
+* ☐ fund-category and GET cases of {{PlanServiceIT}} pass and {{./gradlew integrationTest \-\-tests '\*FundCategoryByIdApiIT'}} exits 0.","SW-162","v2-rewrite","customers","plans","tier-2-post-rc","projected","task-cust-10a","subtask-cust-10a-3","","2027-01-07","864000"
+"CUST-12.1: AgentService and SupplierService with codes, users and PartyAccountChanged","Subtask","*Subtask:* CUST-12.1 (1 of 4) \| *Parent task:* CUST-12 (SW-163) \| *Estimate:* 1.5 d \| *Module:* customers
+*Order:* first subtask of CUST-12
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-12.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-163.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*PartyServiceIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*PartyServiceIT'}} exits 0.","SW-163","v2-rewrite","customers","parties","tier-2-post-rc","projected","task-cust-12","subtask-cust-12-1","","2027-01-11","2592000"
+"CUST-12.2: EmployeeService, CommitteeMemberService, ServingLogService and their controllers","Subtask","*Subtask:* CUST-12.2 (2 of 4) \| *Parent task:* CUST-12 (SW-163) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-12.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-12.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-163.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*CommitteeMemberIT' \-\-tests '\*PartyByIdApiIT' \-\-tests '\*PartySoftDeleteApiIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*CommitteeMemberIT' \-\-tests '\*PartyByIdApiIT' \-\-tests '\*PartySoftDeleteApiIT'}} exits 0.","SW-163","v2-rewrite","customers","parties","tier-2-post-rc","projected","task-cust-12","subtask-cust-12-2","","2027-01-11","1728000"
+"CUST-12.3: PartyQueryService (customers, agents, suppliers, paged lists) with PartyQueryIT","Subtask","*Subtask:* CUST-12.3 (3 of 4) \| *Parent task:* CUST-12 (SW-163) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-12.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-12.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-163.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*PartyQueryIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*PartyQueryIT'}} exits 0.","SW-163","v2-rewrite","customers","parties","tier-2-post-rc","projected","task-cust-12","subtask-cust-12-3","","2027-01-11","1728000"
+"CUST-12.4: AgentPrincipalEnricher with PrincipalEnricherIT","Subtask","*Subtask:* CUST-12.4 (4 of 4) \| *Parent task:* CUST-12 (SW-163) \| *Estimate:* 0.5 d \| *Module:* customers
+*Order:* after CUST-12.3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-12.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-163.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*PrincipalEnricherIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*PrincipalEnricherIT'}} exits 0.","SW-163","v2-rewrite","customers","parties","tier-2-post-rc","projected","task-cust-12","subtask-cust-12-4","","2027-01-11","864000"
+"CUST-7.1: MeterService installMeter and LifecycleStateMachineTest","Subtask","*Subtask:* CUST-7.1 (1 of 4) \| *Parent task:* CUST-7 (SW-164) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* first subtask of CUST-7
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-7.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-164.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*LifecycleStateMachineTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*LifecycleStateMachineTest'}} exits 0.","SW-164","v2-rewrite","customers","metering","tier-2-post-rc","projected","task-cust-7","subtask-cust-7-1","","2027-01-11","1728000"
+"CUST-7.2: MeterReadingService record, preview, reverse, recordMigrated with MeterReadingIT","Subtask","*Subtask:* CUST-7.2 (2 of 4) \| *Parent task:* CUST-7 (SW-164) \| *Estimate:* 1.5 d \| *Module:* customers
+*Order:* after CUST-7.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-7.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-164.
+
+h2. Acceptance check
+
+{{MeterReadingIT}} record/preview/reverse cases pass
+
+h2. Done when
+
+* ☐ {{MeterReadingIT}} record/preview/reverse cases pass.","SW-164","v2-rewrite","customers","metering","tier-2-post-rc","projected","task-cust-7","subtask-cust-7-2","","2027-01-11","2592000"
+"CUST-7.3: ConnectionLifecycleService disconnect and reconnect with reconnect fee","Subtask","*Subtask:* CUST-7.3 (3 of 4) \| *Parent task:* CUST-7 (SW-164) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-7.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-7.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-164.
+
+h2. Acceptance check
+
+{{MeterReadingIT}} disconnect and reconnect cases pass; {{./gradlew integrationTest \-\-tests '\*MeterReadingIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{MeterReadingIT}} disconnect and reconnect cases pass; {{./gradlew integrationTest \-\-tests '\*MeterReadingIT'}} exits 0.","SW-164","v2-rewrite","customers","metering","tier-2-post-rc","projected","task-cust-7","subtask-cust-7-3","","2027-01-11","1728000"
+"CUST-7.4: ReadingQueryRepository (LATERAL, latestValuesAsOf), Meter/Reading controllers, coverage endpoints, ReadingQueryIT and API ITs","Subtask","*Subtask:* CUST-7.4 (4 of 4) \| *Parent task:* CUST-7 (SW-164) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* after CUST-7.3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-7.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-164.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ReadingQueryIT' \-\-tests '\*MeterListApiIT' \-\-tests '\*MeterByIdsApiIT' \-\-tests '\*WithLatestReadingsApiIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ReadingQueryIT' \-\-tests '\*MeterListApiIT' \-\-tests '\*MeterByIdsApiIT' \-\-tests '\*WithLatestReadingsApiIT'}} exits 0.","SW-164","v2-rewrite","customers","metering","tier-2-post-rc","projected","task-cust-7","subtask-cust-7-4","","2027-01-11","1728000"
+"INV-6.1: InvoiceCalculator (pure) with invoice-calc.json fixtures, InvoiceCalculatorTest","Subtask","*Subtask:* INV-6.1 (1 of 4) \| *Parent task:* INV-6 (SW-165) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* first subtask of INV-6
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-6.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-165.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*InvoiceCalculatorTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*InvoiceCalculatorTest'}} exits 0.","SW-165","v2-rewrite","inventory","tier-2-post-rc","projected","task-inv-6","subtask-inv-6-1","","","2027-01-11","1728000"
+"INV-6.2: InstallmentFactory with compat flag and InstallmentFactoryTest","Subtask","*Subtask:* INV-6.2 (2 of 4) \| *Parent task:* INV-6 (SW-165) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* after INV-6.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-6.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-165.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*InstallmentFactoryTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*InstallmentFactoryTest'}} exits 0.","SW-165","v2-rewrite","inventory","tier-2-post-rc","projected","task-inv-6","subtask-inv-6-2","","","2027-01-11","1728000"
+"INV-6.3: InvoiceService.createFor: stock check, numbering, movements, INVOICE postings, InvoiceIssued","Subtask","*Subtask:* INV-6.3 (3 of 4) \| *Parent task:* INV-6 (SW-165) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* after INV-6.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-6.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-165.
+
+h2. Acceptance check
+
+IT-INV-INV-01..05 methods of {{InvoiceRunIT}} pass
+
+h2. Done when
+
+* ☐ IT-INV-INV-01..05 methods of {{InvoiceRunIT}} pass.","SW-165","v2-rewrite","inventory","tier-2-post-rc","projected","task-inv-6","subtask-inv-6-3","","","2027-01-11","1728000"
+"INV-6.4: InvoiceRunExecutor, InvoiceTaskRetryHandler, InvoiceController 202, InvoiceRunIT","Subtask","*Subtask:* INV-6.4 (4 of 4) \| *Parent task:* INV-6 (SW-165) \| *Estimate:* 1 d \| *Module:* inventory
+*Order:* after INV-6.3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/INV-6.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-165.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*InvoiceRunIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*InvoiceRunIT'}} exits 0.","SW-165","v2-rewrite","inventory","tier-2-post-rc","projected","task-inv-6","subtask-inv-6-4","","","2027-01-11","1728000"
+"LG-5.1: DetailedRemark, StatementFilterBuilder, StatementQueryImpl with unit tests","Subtask","*Subtask:* LG-5.1 (1 of 3) \| *Parent task:* LG-5 (SW-166) \| *Estimate:* 1.5 d \| *Module:* ledger
+*Order:* first subtask of LG-5
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-5.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-166.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*DetailedRemarkTest' \-\-tests '\*StatementFilterBuilderTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*DetailedRemarkTest' \-\-tests '\*StatementFilterBuilderTest'}} exits 0.","SW-166","v2-rewrite","ledger","queries","tier-2-post-rc","projected","task-lg-5","subtask-lg-5-1","","2027-01-11","2592000"
+"LG-5.2: BalanceQueryImpl core and v1-compat methods with BalanceQueryIT I-QRY-1..11","Subtask","*Subtask:* LG-5.2 (2 of 3) \| *Parent task:* LG-5 (SW-166) \| *Estimate:* 1.5 d \| *Module:* ledger
+*Order:* after LG-5.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-5.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-166.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*BalanceQueryIT'}} exits 0 for I-QRY-1..11
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*BalanceQueryIT'}} exits 0 for I-QRY-1..11.","SW-166","v2-rewrite","ledger","queries","tier-2-post-rc","projected","task-lg-5","subtask-lg-5-2","","2027-01-11","2592000"
+"LG-5.3: balancesIncludingLegacy, PerfSeeder and QueryPlanIT","Subtask","*Subtask:* LG-5.3 (3 of 3) \| *Parent task:* LG-5 (SW-166) \| *Estimate:* 1.5 d \| *Module:* ledger
+*Order:* after LG-5.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-5.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-166.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*BalanceQueryIT' \-\-tests '\*QueryPlanIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*BalanceQueryIT' \-\-tests '\*QueryPlanIT'}} exits 0.","SW-166","v2-rewrite","ledger","queries","tier-2-post-rc","projected","task-lg-5","subtask-lg-5-3","","2027-01-11","2592000"
+"TM-03.1: v1-inventory.md (X1), v1-schema.sql and check-inventory.js with its test","Subtask","*Subtask:* TM-03.1 (1 of 2) \| *Parent task:* TM-03 (SW-167) \| *Estimate:* 2 d \| *Module:* migration
+*Order:* first subtask of TM-03
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-03.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-167.
+
+h2. Acceptance check
+
+{{node tools/migrate/docs/check-inventory.js}} and {{node \-\-test tools/migrate/docs/check-inventory.test.js}} exit 0
+
+h2. Done when
+
+* ☐ {{node tools/migrate/docs/check-inventory.js}} and {{node \-\-test tools/migrate/docs/check-inventory.test.js}} exit 0.","SW-167","v2-rewrite","migration","golden-master","tier-2-post-rc","projected","task-tm-03","subtask-tm-03-1","","2027-01-11","3456000"
+"TM-03.2: capture cli, anonymise.sql, verify-anon.ts with test, README and MANIFEST.sha256 generator","Subtask","*Subtask:* TM-03.2 (2 of 2) \| *Parent task:* TM-03 (SW-167) \| *Estimate:* 2 d \| *Module:* migration
+*Order:* after TM-03.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-03.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-167.
+
+h2. Acceptance check
+
+{{npm test \-\-prefix golden-master \-\- verify-anon.test.ts}} exits 0
+
+h2. Done when
+
+* ☐ {{npm test \-\-prefix golden-master \-\- verify-anon.test.ts}} exits 0.","SW-167","v2-rewrite","migration","golden-master","tier-2-post-rc","projected","task-tm-03","subtask-tm-03-2","","2027-01-11","3456000"
+"CUST-10B.1: ConcessionService create and approve (D-CUST-13, D-CUST-14), ConcessionController, ConcessionApproveIT","Subtask","*Subtask:* CUST-10B.1 (1 of 2) \| *Parent task:* CUST-10B (SW-168) \| *Estimate:* 1.5 d \| *Module:* customers
+*Order:* first subtask of CUST-10B
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-10B.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-168.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ConcessionApproveIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ConcessionApproveIT'}} exits 0.","SW-168","v2-rewrite","customers","plans","tier-2-post-rc","projected","task-cust-10b","subtask-cust-10b-1","","2027-01-13","2592000"
+"CUST-10B.2: PlanJobRunner bulk jobs, three TaskRetryHandler beans, PlanJobRetryIT","Subtask","*Subtask:* CUST-10B.2 (2 of 2) \| *Parent task:* CUST-10B (SW-168) \| *Estimate:* 1.5 d \| *Module:* customers
+*Order:* after CUST-10B.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-10B.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-168.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*PlanJobRetryIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*PlanJobRetryIT'}} exits 0.","SW-168","v2-rewrite","customers","plans","tier-2-post-rc","projected","task-cust-10b","subtask-cust-10b-2","","2027-01-13","2592000"
+"CUST-8.1: ConnectionSelectionService resolve as one statement with the 20,000 cap","Subtask","*Subtask:* CUST-8.1 (1 of 2) \| *Parent task:* CUST-8 (SW-169) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* first subtask of CUST-8
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-8.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-169.
+
+h2. Acceptance check
+
+class compiles and {{./gradlew test \-\-tests '\*ConnectionSearchSpecTest'}} exits 0
+
+h2. Done when
+
+* ☐ class compiles and {{./gradlew test \-\-tests '\*ConnectionSearchSpecTest'}} exits 0.","SW-169","v2-rewrite","customers","tier-2-post-rc","projected","task-cust-8","subtask-cust-8-1","","","2027-01-13","1728000"
+"CUST-8.2: ConnectionSelectionServiceIT six cases","Subtask","*Subtask:* CUST-8.2 (2 of 2) \| *Parent task:* CUST-8 (SW-169) \| *Estimate:* 0.5 d \| *Module:* customers
+*Order:* after CUST-8.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-8.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-169.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ConnectionSelectionServiceIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ConnectionSelectionServiceIT'}} exits 0.","SW-169","v2-rewrite","customers","tier-2-post-rc","projected","task-cust-8","subtask-cust-8-2","","","2027-01-13","864000"
+"TM-04.1: Sandbox compose with v1 app and MySQL under one libfaketime; run-v1 bill trigger and wait","Subtask","*Subtask:* TM-04.1 (1 of 3) \| *Parent task:* TM-04 (SW-170) \| *Estimate:* 2 d \| *Module:* testing
+*Order:* first subtask of TM-04
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-04.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-170.
+
+h2. Acceptance check
+
+{{cli run-v1 \-\-scenario GM-S01}} exits 0 and {{bill_task}} status is final
+
+h2. Done when
+
+* ☐ {{cli run-v1 \-\-scenario GM-S01}} exits 0 and {{bill_task}} status is final.","SW-170","v2-rewrite","golden-master","tier-2-post-rc","projected","task-tm-04","subtask-tm-04-1","","","2027-01-19","3456000"
+"TM-04.2: export-input FK-closure subset to input/tables/*.jsonl.zst with patches applied","Subtask","*Subtask:* TM-04.2 (2 of 3) \| *Parent task:* TM-04 (SW-170) \| *Estimate:* 1 d \| *Module:* testing
+*Order:* after TM-04.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-04.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-170.
+
+h2. Acceptance check
+
+{{cli export-input \-\-scenario GM-S01}} exits 0 and writes {{input/tables/\*.jsonl.zst}}
+
+h2. Done when
+
+* ☐ {{cli export-input \-\-scenario GM-S01}} exits 0 and writes {{input/tables/\*.jsonl.zst}}.","SW-170","v2-rewrite","golden-master","tier-2-post-rc","projected","task-tm-04","subtask-tm-04-2","","","2027-01-19","1728000"
+"TM-04.3: export-expected, the four JSON schemas, cli all and export-expected.test.ts","Subtask","*Subtask:* TM-04.3 (3 of 3) \| *Parent task:* TM-04 (SW-170) \| *Estimate:* 2 d \| *Module:* testing
+*Order:* after TM-04.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-04.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-170.
+
+h2. Acceptance check
+
+{{npm test \-\-prefix golden-master \-\- export-expected.test.ts}} exits 0
+
+h2. Done when
+
+* ☐ {{npm test \-\-prefix golden-master \-\- export-expected.test.ts}} exits 0.","SW-170","v2-rewrite","golden-master","tier-2-post-rc","projected","task-tm-04","subtask-tm-04-3","","","2027-01-19","3456000"
+"TM-06A.1: Gradle subprojects tools/migrate and migration-lib, Picocli CLI, mysql and jsonl sources, CSV reader","Subtask","*Subtask:* TM-06A.1 (1 of 4) \| *Parent task:* TM-06A (SW-171) \| *Estimate:* 1.5 d \| *Module:* migration
+*Order:* first subtask of TM-06A
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-06A.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-171.
+
+h2. Acceptance check
+
+{{./gradlew :tools:migrate:test}} exits 0 with a CSV-reader test
+
+h2. Done when
+
+* ☐ {{./gradlew :tools:migrate:test}} exits 0 with a CSV-reader test.","SW-171","v2-rewrite","migration","tier-2-post-rc","projected","task-tm-06a","subtask-tm-06a-1","","","2027-01-19","2592000"
+"TM-06A.2: Transform vocabulary of 3.4.1 and type rules of 3.3 with NfcNormalization and ZoneConversion tests","Subtask","*Subtask:* TM-06A.2 (2 of 4) \| *Parent task:* TM-06A (SW-171) \| *Estimate:* 1.5 d \| *Module:* migration
+*Order:* after TM-06A.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-06A.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-171.
+
+h2. Acceptance check
+
+{{./gradlew :tools:migrate:test \-\-tests '\*NfcNormalizationTest' \-\-tests '\*ZoneConversionTest'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew :tools:migrate:test \-\-tests '\*NfcNormalizationTest' \-\-tests '\*ZoneConversionTest'}} exits 0.","SW-171","v2-rewrite","migration","tier-2-post-rc","projected","task-tm-06a","subtask-tm-06a-2","","","2027-01-19","2592000"
+"TM-06A.3: Id strategy of 3.2, migration state tables, load order, OrgIdMapTest and MasterLoadIdempotencyIT","Subtask","*Subtask:* TM-06A.3 (3 of 4) \| *Parent task:* TM-06A (SW-171) \| *Estimate:* 1 d \| *Module:* migration
+*Order:* after TM-06A.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-06A.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-171.
+
+h2. Acceptance check
+
+{{./gradlew :tools:migrate:integrationTest \-\-tests '\*MasterLoadIdempotencyIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew :tools:migrate:integrationTest \-\-tests '\*MasterLoadIdempotencyIT'}} exits 0.","SW-171","v2-rewrite","migration","tier-2-post-rc","projected","task-tm-06a","subtask-tm-06a-3","","","2027-01-19","1728000"
+"TM-06A.4: MappingCoversSchemaIT re-implementing checks M1-M5 against the Flyway container","Subtask","*Subtask:* TM-06A.4 (4 of 4) \| *Parent task:* TM-06A (SW-171) \| *Estimate:* 1 d \| *Module:* migration
+*Order:* after TM-06A.3
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/TM-06A.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-171.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*MappingCoversSchemaIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*MappingCoversSchemaIT'}} exits 0.","SW-171","v2-rewrite","migration","tier-2-post-rc","projected","task-tm-06a","subtask-tm-06a-4","","","2027-01-19","1728000"
+"LG-4.1: ReversalService reverse/reverseBatch with marker, REV/ lines, audit and tests","Subtask","*Subtask:* LG-4.1 (1 of 2) \| *Parent task:* LG-4 (SW-173) \| *Estimate:* 1.5 d \| *Module:* ledger
+*Order:* first subtask of LG-4
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-4.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-173.
+
+h2. Acceptance check
+
+{{./gradlew test \-\-tests '\*ReversalServiceTest'}} and {{./gradlew integrationTest \-\-tests '\*ReversalServiceIT'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew test \-\-tests '\*ReversalServiceTest'}} and {{./gradlew integrationTest \-\-tests '\*ReversalServiceIT'}} exit 0.","SW-173","v2-rewrite","ledger","reversal","periods","tier-2-post-rc","projected","task-lg-4","subtask-lg-4-1","2027-01-15","2592000"
+"LG-4.2: PeriodService state/close/reopen/list with events, audit, properties and concurrency IT","Subtask","*Subtask:* LG-4.2 (2 of 2) \| *Parent task:* LG-4 (SW-173) \| *Estimate:* 1.5 d \| *Module:* ledger
+*Order:* after LG-4.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/LG-4.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-173.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*PeriodServiceIT' \-\-tests '\*LedgerPeriodConcurrencyIT'}} and {{./gradlew test \-\-tests '\*LedgerReversalProperties'}} exit 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*PeriodServiceIT' \-\-tests '\*LedgerPeriodConcurrencyIT'}} and {{./gradlew test \-\-tests '\*LedgerReversalProperties'}} exit 0.","SW-173","v2-rewrite","ledger","reversal","periods","tier-2-post-rc","projected","task-lg-4","subtask-lg-4-2","2027-01-15","2592000"
+"BILL-10.1: CancelRunService: endpoint, pre-check RUN_HAS_CLOSED_BILLS, CANCELLING, JobOperator.stop","Subtask","*Subtask:* BILL-10.1 (1 of 3) \| *Parent task:* BILL-10 (SW-174) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* first subtask of BILL-10
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-10.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-174.
+
+h2. Acceptance check
+
+pre-check cases of {{CancelRunServiceTest}} exit 0
+
+h2. Done when
+
+* ☐ pre-check cases of {{CancelRunServiceTest}} exit 0.","SW-174","v2-rewrite","billing","tier-2-post-rc","projected","task-bill-10","subtask-bill-10-1","","","2027-01-19","1728000"
+"BILL-10.2: CompensationStep: chunked reverseBatch, unpostByBills, receipts and adjustments back","Subtask","*Subtask:* BILL-10.2 (2 of 3) \| *Parent task:* BILL-10 (SW-174) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-10.1 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-10.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-174.
+
+h2. Acceptance check
+
+compensation cases of {{CancelRunServiceTest}} exit 0
+
+h2. Done when
+
+* ☐ compensation cases of {{CancelRunServiceTest}} exit 0.","SW-174","v2-rewrite","billing","tier-2-post-rc","projected","task-bill-10","subtask-bill-10-2","","","2027-01-19","1728000"
+"BILL-10.3: CancelRunServiceTest and CancelMidRunIT (I06), second cancel no-op","Subtask","*Subtask:* BILL-10.3 (3 of 3) \| *Parent task:* BILL-10 (SW-174) \| *Estimate:* 1 d \| *Module:* billing
+*Order:* starts after BILL-10.2 passes its acceptance check (zero overlap)
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/BILL-10.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-174.
+
+h2. Acceptance check
+
+{{./gradlew test integrationTest \-\-tests '\*CancelRunServiceTest' \-\-tests '\*CancelMidRunIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew test integrationTest \-\-tests '\*CancelRunServiceTest' \-\-tests '\*CancelMidRunIT'}} exits 0.","SW-174","v2-rewrite","billing","tier-2-post-rc","projected","task-bill-10","subtask-bill-10-3","","","2027-01-19","1728000"
+"PI-20.1: AccountCodeAllocator, cash-account endpoints and query, U-ACC-001..003, I-ACC-001..007 and 013","Subtask","*Subtask:* PI-20.1 (1 of 2) \| *Parent task:* PI-20 (SW-238) \| *Estimate:* 1 d \| *Module:* identity
+*Order:* first subtask of PI-20
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-20.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-238.
+
+h2. Acceptance check
+
+{{./gradlew test}} and those {{AccountMasterIT}} ids pass
+
+h2. Done when
+
+* ☐ {{./gradlew test}} and those {{AccountMasterIT}} ids pass.","SW-238","v2-rewrite","identity","tier-2-post-rc","projected","task-pi-20","subtask-pi-20-1","","","2027-01-15","1728000"
+"PI-20.2: Expense category and income account endpoints and queries, I-ACC-008..012, IT-API-IDEN-37..47, E2E-IDEN-11","Subtask","*Subtask:* PI-20.2 (2 of 2) \| *Parent task:* PI-20 (SW-238) \| *Estimate:* 1 d \| *Module:* identity
+*Order:* after PI-20.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/PI-20.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-238.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*AccountMasterIT' \-\-tests '\*IdentityApiIT'}} exits 0 and E2E-IDEN-11 passes
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*AccountMasterIT' \-\-tests '\*IdentityApiIT'}} exits 0 and E2E-IDEN-11 passes.","SW-238","v2-rewrite","identity","tier-2-post-rc","projected","task-pi-20","subtask-pi-20-2","","","2027-01-15","1728000"
+"CUST-11.1: loadScheduled and scheduledReconnectFees with ChargePlanQueryIT","Subtask","*Subtask:* CUST-11.1 (1 of 3) \| *Parent task:* CUST-11 (SW-176) \| *Estimate:* 1 d \| *Module:* customers
+*Order:* first subtask of CUST-11
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-11.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-176.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ChargePlanQueryIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ChargePlanQueryIT'}} exits 0.","SW-176","v2-rewrite","customers","plans","tier-2-post-rc","projected","task-cust-11","subtask-cust-11-1","","2027-01-19","1728000"
+"CUST-11.2: markPosted and unpostByBills (MANDATORY) with ChargePlanPostingIT and IT-RECON-FEE-1","Subtask","*Subtask:* CUST-11.2 (2 of 3) \| *Parent task:* CUST-11 (SW-176) \| *Estimate:* 1.5 d \| *Module:* customers
+*Order:* after CUST-11.1
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-11.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-176.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*ChargePlanPostingIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*ChargePlanPostingIT'}} exits 0.","SW-176","v2-rewrite","customers","plans","tier-2-post-rc","projected","task-cust-11","subtask-cust-11-2","","2027-01-19","2592000"
+"CUST-11.3: QueryCountIT rows for loadScheduled(2000) and markPosted(6,000 installments)","Subtask","*Subtask:* CUST-11.3 (3 of 3) \| *Parent task:* CUST-11 (SW-176) \| *Estimate:* 0.5 d \| *Module:* customers
+*Order:* after CUST-11.2
+*Brief (source of truth):* {{softwater-backend-v2/jira/tasks/CUST-11.md}}, section Subtasks. Goal, files, behaviour, tests and rules are in the parent task SW-176.
+
+h2. Acceptance check
+
+{{./gradlew integrationTest \-\-tests '\*QueryCountIT'}} exits 0
+
+h2. Done when
+
+* ☐ {{./gradlew integrationTest \-\-tests '\*QueryCountIT'}} exits 0.","SW-176","v2-rewrite","customers","plans","tier-2-post-rc","projected","task-cust-11","subtask-cust-11-3","","2027-01-19","864000"

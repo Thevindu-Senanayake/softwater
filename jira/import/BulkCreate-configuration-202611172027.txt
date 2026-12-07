@@ -1,0 +1,66 @@
+{
+  "config.version" : "2.0",
+  "config.project.from.csv" : "false",
+  "config.encoding" : "UTF-8",
+  "config.file.id" : "173481e4-18b5-4e9a-a146-cf447242be44",
+  "config.email.suffix" : "@",
+  "config.file.name" : "sw-tasks-rest-61.csv",
+  "config.field.mappings" : {
+    "Issue Type" : {
+      "jira.field" : "issuetype",
+      "userChanged" : "true",
+      "manualMapping" : "true"
+    },
+    "Description" : {
+      "jira.field" : "description",
+      "userChanged" : "true",
+      "manualMapping" : "false"
+    },
+    "Parent" : {
+      "jira.field" : "parent",
+      "userChanged" : "true",
+      "manualMapping" : "false"
+    },
+    "Summary" : {
+      "jira.field" : "summary",
+      "userChanged" : "true",
+      "manualMapping" : "false"
+    },
+    "Labels" : {
+      "jira.field" : "labels",
+      "userChanged" : "true",
+      "manualMapping" : "false"
+    },
+    "Sprint" : {
+      "userChanged" : "true",
+      "manualMapping" : "false",
+      "existing.custom.field" : "10020"
+    },
+    "Due date" : {
+      "jira.field" : "duedate",
+      "userChanged" : "true",
+      "manualMapping" : "false"
+    },
+    "Original Estimate" : {
+      "jira.field" : "timeoriginalestimate",
+      "userChanged" : "true",
+      "manualMapping" : "false"
+    }
+  },
+  "config.csv.file.id" : null,
+  "config.value.mappings" : {
+    "Issue Type" : {
+      "Task" : "10024"
+    }
+  },
+  "config.delimiter" : ",",
+  "config.project" : {
+    "project.type" : null,
+    "project.key" : "SW",
+    "project.description" : null,
+    "project.url" : null,
+    "project.name" : "Softwater - ERP",
+    "project.lead" : "da7b59d2-6d1a-44f7-ac11-a801988371ca"
+  },
+  "config.date.format" : "yyyy-MM-dd"
+}
