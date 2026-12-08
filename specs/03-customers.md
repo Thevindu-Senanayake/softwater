@@ -390,7 +390,7 @@ Tasks CUST-1..CUST-19 (section "Jira-ready task list") are the PRs, in the order
 ## 9. Test specification
 Test IDs of black-box tests are `E2E-CUST-nn`; endpoint tests are `IT-API-CUST-nn` (class `CustomersApiIT`, one display name per s7 row); contract `FakeXxx` doubles are in `app/src/testFixtures/java/com/softwater/customers/testfixtures/` (owner CUST-2, D-079).
 
-### 9.1 Unit (JUnit 5 + AssertJ + jqwik; no Spring, <= 1 s per class)
+### 9.1 Unit (JUnit Jupiter 6 (D-099) + AssertJ + jqwik; no Spring, <= 1 s per class)
 | Class | Cases |
 |---|---|
 | `TariffCalculatorTest` | T1..T9 table-driven; negative diff; empty list -> `NO_TARIFF_RATES`; jqwik properties; `CORRECTED` policy `@Disabled("D-CUST-03")` |

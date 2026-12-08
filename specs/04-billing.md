@@ -446,7 +446,7 @@ Quirks of the use cases (flags under `billing.legacy-quirks.*`, default `true` =
 
 Test IDs: unit `C..`/`P..` (calculator), `PC-P..` (posting recipes), integration `I..`/`IT-..`, end-to-end `E2E-BILL-nn` (D-030). Integration tests use Testcontainers Postgres 16 only (no Redis, D-028).
 
-### 10.1 Unit — `BillCalculatorTest` (JUnit 5 parameterised, AssertJ; one named test per row; oracles are §4.4)
+### 10.1 Unit — `BillCalculatorTest` (JUnit Jupiter 6 (D-099) parameterised, AssertJ; one named test per row; oracles are §4.4)
 C01 `period_inputEqualsCurrentMonth` · C02 `period_inputBeforeCurrentMonth` · C03 `period_januaryTodayDecemberInput_previousYear` · C04 `period_marchTodayInput11_legacyQuirk` · C05 `period_explicitYearMonthOverrides` · C06 `legacyEndDate_sundayFallsInPreviousMonth` · C07 `legacyEndDate_wednesdayDiff1_oct3` · C08 `legacyEndDate_marchOverflowRollsForward` ·
 C09 `penalty_noOutstandingLedger_allZero` · C10 `penalty_percentage_above_limit` · C11 `penalty_fixedAmount` · C12 `penalty_balanceEqualsLimit_none` · C13 `penalty_typeNone_otherChargeStillApplied` · C14 `penalty_disabled` · C15 `red_conditionNone_percentage` · C16 `red_conditionNone_fixed_plusOther` · C17 `red_notPaid3Months_exactly3_isRed` · C18 `red_notPaid3Months_2months_earlyReturn_Q1` · C19 `red_balanceBelowRedLimit_fallsToNormalPenalty` · C20 `red_monthsNegative_floorsToZero` · C21 `red_unknownCondition_redWithoutAmounts` · C22 `penalty_rounding_halfUp_5_005_and_8_33325` ·
 C23 `previous_closedBillDueUsed` · C24 `previous_closedBillZeroDue_stillWinsOverMigrated_Q10` · C25 `previous_noBill_migratedBalanceUsed` · C26 `previous_noBillNoMigrated_zero` ·

@@ -19,7 +19,7 @@ one clean shadow billing cycle (testing spec) and is planned there.
 - Postgres 16, one cluster, **one schema per module**, `numeric(20,2)` for money, `timestamptz`, `integer` for meter readings.
 - Redis: **not required in v2.0** (in-process Caffeine caches; no application rate limiting - ingress/gateway concern). Redis may be introduced later only as cache, never as source of truth or durable queue.
 - Outbox table `outbox.event`. v2.0 relays it with an in-process poller through the `ExternalEventSink` port; Debezium + Kafka are introduced behind the same port only when a real consumer exists (Phase 8).
-- Tests: Gradle `java-test-fixtures` source set `app/src/testFixtures/java/com/softwater/<m>/testfixtures/` for every `Fake<Interface>`, `MutableBusinessClock` and builders (D-079); JUnit 5, AssertJ, Testcontainers (Postgres; Kafka only in Phase 8 tests), Spring Boot Test, REST Assured or MockMvc, jqwik, ArchUnit, Spring Modulith `ApplicationModules.verify()`, WireMock, k6.
+- Tests: Gradle `java-test-fixtures` source set `app/src/testFixtures/java/com/softwater/<m>/testfixtures/` for every `Fake<Interface>`, `MutableBusinessClock` and builders (D-079); JUnit Jupiter 6 (D-099), AssertJ, Testcontainers (Postgres; Kafka only in Phase 8 tests), Spring Boot Test, REST Assured or MockMvc, jqwik, ArchUnit, Spring Modulith `ApplicationModules.verify()`, WireMock, k6.
 - Observability: OpenTelemetry, Micrometer + Prometheus, structured JSON logs.
 
 ## 3. Modules and schemas
