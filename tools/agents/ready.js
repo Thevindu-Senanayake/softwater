@@ -90,7 +90,32 @@ function notes(t, by) {
   return out.length ? '\n## Notes from the dispatcher\n\n' + out.map(x => '- ' + x).join('\n') + '\n' : '';
 }
 
-function prompt(t, st, by) {
+const MANUAL_STEPS = t => `1. Claim: set ${t.key} to In Progress and add label \`agent-claimed\` (Atlassian MCP or Jira UI). If it is already claimed, stop.
+2. Read the brief's "Read first" list and Preconditions. If a precondition fails, follow STOP-AND-ASK in AGENTS.md.
+3. Implement each subtask in order; run its acceptance check before starting the next. Every commit is signed with the
+   configured key and has no co-author or other agent trailer (AGENTS.md section 5a). Never change the v1 repository.
+4. Run the brief's tests and the checks listed in AGENTS.md ("Before you open the pull request").
+5. Push \`task/${t.id}\`, open a pull request titled \`${t.id} (${t.key}): ${t.b.summary}\` using the template, move
+   ${t.key} to In Review and comment the PR link on it.
+6. Do not set Done yourself: the task becomes Done when a reviewer (a different agent or a human) approves and the PR is merged.
+`;
+// Orchestrated runs (tools/agents/orchestrate.js): the orchestrator owns Jira and reads the end of the agent's reply.
+const ORCH_STEPS = t => `This run is driven by the orchestrator (AGENTS.md section 12). It has already claimed ${t.key} in Jira and handles every
+Jira change; do not touch Jira. Nobody reads your messages while you work: decide from the brief, or stop and ask.
+
+1. Read the brief's "Read first" list and Preconditions.
+2. Implement each subtask in order; run its acceptance check before starting the next. Every commit is signed with the
+   configured key and has no co-author or other agent trailer (AGENTS.md section 5a). Never change the v1 repository.
+3. Run the brief's tests and the checks listed in AGENTS.md ("Before you open the pull request").
+4. Push \`task/${t.id}\` and open a pull request with \`gh pr create\`, titled \`${t.id} (${t.key}): ${t.b.summary}\`, body
+   from \`.github/pull_request_template.md\`. End your reply with the line \`DONE <pull request url>\`.
+5. STOP-AND-ASK (AGENTS.md section 6): commit and push what you have, then end your reply with the block, starting with the
+   line \`STOP-AND-ASK ${t.id}\` (Question, Source, Default I would use, State). The orchestrator posts it in Jira and
+   resumes you with the answer.
+6. If you are resumed with failing checks or review comments, fix them on the same branch, push, and end with \`DONE\` again.
+`;
+
+function prompt(t, st, by, { orchestrated = false } = {}) {
   const repo = `the v2 repository, worktree ${wtPath(t)}`;
   const subs = t.b.subtasks.length ? t.b.subtasks.map((s, i) => `${i + 1}. ${s.id}: ${s.summary}`).join('\n') : '(none: the task is one unit)';
   return `# Task ${t.id} (${t.key}): ${t.b.summary}
@@ -111,15 +136,7 @@ ${subs}
 
 ## Steps
 
-1. Claim: set ${t.key} to In Progress and add label \`agent-claimed\` (Atlassian MCP or Jira UI). If it is already claimed, stop.
-2. Read the brief's "Read first" list and Preconditions. If a precondition fails, follow STOP-AND-ASK in AGENTS.md.
-3. Implement each subtask in order; run its acceptance check before starting the next. Every commit is signed with the
-   configured key and has no co-author or other agent trailer (AGENTS.md section 5a). Never change the v1 repository.
-4. Run the brief's tests and the checks listed in AGENTS.md ("Before you open the pull request").
-5. Push \`task/${t.id}\`, open a pull request titled \`${t.id} (${t.key}): ${t.b.summary}\` using the template, move
-   ${t.key} to In Review and comment the PR link on it.
-6. Do not set Done yourself: the task becomes Done when a reviewer (a different agent or a human) approves and the PR is merged.
-` + notes(t, by);
+${orchestrated ? ORCH_STEPS(t) : MANUAL_STEPS(t)}` + notes(t, by);
 }
 
 function git(cwd, ...a) { return execFileSync('git', a, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); }
@@ -170,4 +187,4 @@ if (require.main === module) {
     console.log(`  cd ${wtPath(ex)} && codex "$(cat ${path.join(OUT, ex.id + '.md').replace(/\\/g, '/')})"`);
   }
 }
-module.exports = { load, classify, prompt, externalInputs };
+module.exports = { load, classify, prompt, externalInputs, worktree, wtPath };
