@@ -108,7 +108,10 @@ The `Softwater tasks` base shows the status column and a board grouped by status
 
 V1-01..V1-08 (epic SW-1, they change the v1 repository) are out of scope for agents: `ready.js` never offers them and
 `pr-guard` rejects them. No v2 task depends on them. They stay To Do in Jira until you decide what to do with them.
-Agents still read v1 files that briefs cite (`$V1_REPO`, read-only), and CI needs the v1 checkout for brief lint.
+Agents still read v1 files that briefs cite (`$V1_REPO`, read-only). CI has no v1 checkout (the v1 repository is
+private and the variable `V1_REPOSITORY` is not set), so `agent-guard` skips the v1 citation check of brief lint with a
+warning. Run `node tools/lint-briefs.js` locally, where the sibling `softwater-backend` folder exists, before you merge a
+pull request that changes a brief.
 
 ## Commits
 
