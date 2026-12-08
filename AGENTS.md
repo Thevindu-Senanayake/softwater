@@ -164,3 +164,16 @@ Codex) or a human, and the other way round. The reviewer:
 Merging to `main`, setting Done, changing the Jira workflow, sprints or dates, editing briefs or specs, rotating
 credentials, signing human gates (`docs/signoff/HG-n.md`), committing external inputs (`docs/inputs/EXT-n.md`), and
 creating accounts or tokens. Ask the human.
+
+## 12. Orchestrated runs
+
+When your prompt says the run is driven by the orchestrator (`tools/agents/orchestrate.js`), nobody reads your messages
+while you work and the orchestrator owns Jira:
+
+- Do not change Jira (status, labels, comments); the orchestrator claimed the task and moves it for you.
+- STOP-AND-ASK: do steps 1 of section 6, then end your reply with the block of section 6 step 2, starting with the line
+  `STOP-AND-ASK <ID>`. The orchestrator posts it in Jira, sets `agent-blocked`, and resumes you with the answer.
+- When the pull request is open, end your reply with `DONE <pull request url>`. You may be resumed with failing checks
+  or review comments: fix them on the same branch, push, and end with `DONE` again.
+- As a reviewer, do not comment on GitHub or push: end your reply with the line `REVIEW: APPROVE` or `REVIEW: CHANGES`
+  followed by one line per problem. The orchestrator posts your verdict on the pull request.

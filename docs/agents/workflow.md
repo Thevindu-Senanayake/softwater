@@ -107,6 +107,28 @@ python verify.py
 
 The `Softwater tasks` base shows the status column and a board grouped by status.
 
+## The orchestrator (automatic loop)
+
+`node tools/agents/orchestrate.js watch` runs the loop above by itself: it starts builders for ready tasks (Codex CLI by
+default, at most `--max` at a time) in their worktrees, claims them in Jira, sends failing checks and review comments
+back to the builder, starts a reviewer of the other agent (Claude Code CLI by default) once the checks are green, posts
+the verdict on the pull request, and after you merge sets Done, cleans the worktrees and starts the next ready tasks.
+
+It stops and prints `EVENT {...}` only when a person is needed:
+
+| Event | What to do |
+|---|---|
+| `blocked` | answer the STOP-AND-ASK: `node tools/agents/orchestrate.js answer <ID> --file answer.md` (posts in Jira, resumes the builder) |
+| `ready-to-merge` | reviewer approved and checks are green: rebase-merge the pull request |
+| `ci-failed`, `review-stuck`, `no-pull-request`, `review-unreadable`, `error` | read the log it names and decide |
+
+Then start `watch` again. In this project Claude Code in the desktop app plays the maintainer side: it runs `watch` in the
+background, answers brief gaps with one clear answer (maintenance pull request plus the Jira answer), and brings you
+everything else and every merge. `status` shows the tracked tasks; `check` shows whether the agent CLIs run. State and
+logs are in `tools/agents/out/orchestrator/` (not committed). Builders need the Codex CLI (`npm install -g @openai/codex`,
+then `codex login`); tasks started elsewhere (for example in the Codex desktop app) are followed once their pull request
+is open, but their failures come back to you because the orchestrator cannot resume them.
+
 ## Scope: v1 tasks
 
 V1-01..V1-08 (epic SW-1, they change the v1 repository) are out of scope for agents: `ready.js` never offers them and
