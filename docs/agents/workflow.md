@@ -67,6 +67,13 @@ and the brief's file ownership keeps them rare.
 - Label `spec-change` only when you have decided a spec or brief really changes (then update the brief, re-run
   `node tools/jira/descriptions.js <ID>` and paste the new description into Jira).
 
+### Maintenance pull requests (not a task)
+
+`main` takes changes only through pull requests, so your own upkeep (this runbook, `tools/agents/`, the workflow) goes
+through one too: branch `maint/<topic>`, any title without a task id, label **`maintenance`**. With that label
+`agent-guard` skips the task id and Jira key checks and allows protected paths; the environment-file and trailer checks,
+brief lint, diff-decision check and task graph still run. The label must not be combined with a task branch or title.
+
 ### 5. Merge and mark Done
 
 Merge with **squash** (the only method the `main` ruleset allows; GitHub signs the squash commit, and its default
