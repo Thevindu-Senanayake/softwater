@@ -11,7 +11,8 @@
 // A pull request with the label maintenance is not a task (repository upkeep by the maintainer: docs, tools, workflow):
 // checks 1 and 5 are skipped and protected paths are allowed; checks 3 and 4 still apply. Only the maintainer adds
 // the labels maintenance and spec-change (AGENTS.md section 5).
-// Commit signatures are enforced by the main branch ruleset, not here.
+//   6. every commit on the branch is signed (has a signature header; GitHub's rebase merge drops signatures on main, so
+//      the main ruleset cannot require them; verifying the key is left to GitHub's "Verified" badge on the branch).
 //
 // Usage: node tools/agents/pr-guard.js [--base REF] [--branch NAME] [--title TEXT] [--labels a,b]
 //   defaults: --base origin/main, --branch $GITHUB_HEAD_REF or the current branch, --title $PR_TITLE, --labels $PR_LABELS
@@ -105,7 +106,14 @@ function main() {
   let commits;
   try { commits = git('log', '--format=%H%x1f%B%x1e', `${base}..HEAD`).split(RS).map(x => x.trim()).filter(Boolean); }
   catch (e) { console.error(`cannot list commits since ${base}: ${e.message.split(/\r?\n/)[0]}`); process.exit(2); }
-  for (const c of commits) { const [h, body] = c.split(US); const m = (body || '').match(TRAILER); if (m) errs.push(`commit ${h.slice(0, 10)} has a forbidden trailer or attribution line: "${m[0]}"`); }
+  for (const c of commits) {
+    const [h, body] = c.split(US);
+    const m = (body || '').match(TRAILER);
+    if (m) errs.push(`commit ${h.slice(0, 10)} has a forbidden trailer or attribution line: "${m[0]}"`);
+    const raw = git('cat-file', 'commit', h), end = raw.search(/\r?\n\r?\n/);
+    const head = end < 0 ? raw : raw.slice(0, end);   // the header, before the message
+    if (!/^gpgsig(-sha256)? /m.test(head)) errs.push(`commit ${h.slice(0, 10)} is not signed (AGENTS.md section 5a)`);
+  }
 
   console.log(`pr-guard: ${maint ? 'maintenance' : 'task ' + (id || '?')} | base ${base} | ${commits.length} commits | ${files.length} changed files | ${errs.length} problems`);
   errs.forEach(e => console.log('  ' + e));

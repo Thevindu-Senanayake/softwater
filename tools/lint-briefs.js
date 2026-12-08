@@ -223,7 +223,14 @@ for (const [id, { body }] of briefs) {
 
 // v1 citations: $V1_REPO/src/... paths must exist in the sibling v1 checkout (D-086). LINT_SKIP_V1=1 skips this check
 // where no v1 checkout exists (CI without the V1_REPOSITORY variable); run it locally before changing a brief.
-const V1 = process.env.V1_REPO || path.resolve(ROOT, '..', 'softwater-backend');
+// The default is the folder next to the main checkout, also from a worktree (../sw-wt/<ID>), via git's common directory.
+function v1Default() {
+  try {
+    const common = require('child_process').execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8' }).trim();
+    return path.resolve(path.dirname(common), '..', 'softwater-backend');
+  } catch { return path.resolve(ROOT, '..', 'softwater-backend'); }
+}
+const V1 = process.env.V1_REPO || v1Default();
 if (process.env.LINT_SKIP_V1 === '1') console.log('v1 citation check skipped (LINT_SKIP_V1=1)');
 else for (const [id, { body }] of briefs) {
   for (const m of body.matchAll(/`\$V1_REPO\/([^`#:\s]+)/g)) {

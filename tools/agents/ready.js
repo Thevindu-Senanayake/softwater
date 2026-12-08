@@ -21,6 +21,7 @@ const { ROOT, plan, brief, taskIds } = require('../jira/lib');
 const STATUS_FILE = path.join(ROOT, 'tools/agents/out/jira-status.json');
 const OUT = path.join(ROOT, 'tools/agents/out/prompts');
 const WT_ROOT = path.resolve(ROOT, '..', 'sw-wt');
+const V1_REPO = path.resolve(ROOT, '..', 'softwater-backend');   // next to the main checkout (D-086)
 const CLAIM_LABELS = ['agent-claimed', 'agent-blocked'];
 // Inputs a brief needs only part-way, not to start (the brief says so); the prompt warns instead of the task waiting.
 const LATE_INPUTS = {
@@ -98,6 +99,7 @@ You are a coding agent working on task **${t.id}** of the Softwater v2 rewrite. 
 root exactly; it overrides anything here that conflicts with it.
 
 - Work in: ${repo}, branch \`task/${t.id}\`.
+- v1 repository (read-only): \`V1_REPO=${V1_REPO.split(path.sep).join('/')}\`; set it in your shell before running \`node tools/lint-briefs.js\`.
 - Source of truth: \`jira/tasks/${t.id}.md\` in the v2 repository (read it in full before writing code; never edit it).
 - Spec: \`${t.b.spec}\` sections ${t.b.specSections.join(', ')}.
 - Jira: ${t.key} (tier ${t.p.tier}, sprint ${t.p.sprint}, due ${t.p.due}, estimate ${t.b.estimate} d).

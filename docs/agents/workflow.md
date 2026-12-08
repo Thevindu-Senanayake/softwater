@@ -76,8 +76,11 @@ brief lint, diff-decision check and task graph still run. The label must not be 
 
 ### 5. Merge and mark Done
 
-Merge with **squash** (the only method the `main` ruleset allows; GitHub signs the squash commit, and its default
-message lists the `<ID>.<n>:` subtask commits). Remove any `Co-authored-by` line GitHub proposes in the squash message. Then set the Jira task to Done and
+Merge with **Rebase and merge** (the only method the `main` ruleset allows): every `<ID>.<n>:` subtask commit lands on
+`main` one by one. GitHub rewrites them when it rebases and does not sign the copies, so commits on `main` show as
+unverified; the signed originals are the branch commits `pr-guard` checked. If the pull request is behind `main`
+(the status check is strict), ask the agent to rebase its branch locally and push with `--force-with-lease`; do not use
+GitHub's "Update branch" button, which makes unsigned commits that `pr-guard` rejects. Then set the Jira task to Done and
 remove its `agent-*` label. The Jira GitHub integration (GitHub for Atlassian app, connected 2026-12-08 for
 `Thevindu-Senanayake/softwater` only) shows the branch, pull request and merge on the issue's Development panel because
 the pull request title carries the Jira key; it does not change the status by itself (that would need a Jira automation
@@ -130,9 +133,14 @@ the default branch and has no bypass:
 | Restrict deletions | `main` cannot be deleted |
 | Block force pushes | no history rewrite on `main` |
 | Require linear history | no merge commits |
-| Require signed commits | every commit on `main` is verified |
-| Require a pull request | no direct push; squash merge only; dismiss stale approvals on push; all review threads resolved |
+| Require a pull request | no direct push; rebase merge only; dismiss stale approvals on push; all review threads resolved |
 | Required status check `agent-guard` | the guard job must pass on the latest `main` (strict) |
+| Code scanning | CodeQL results must not block (CodeQL default setup is on) |
+| Copilot code review | Copilot reviews each pull request |
+
+"Require signed commits" is off on purpose: GitHub cannot rebase-merge into a branch that requires signatures, because
+it does not sign the rebased copies. Signing is enforced one step earlier instead: `pr-guard` rejects any unsigned commit
+on the pull request branch.
 
 Required approvals is 0 because agents open pull requests from your own account and GitHub does not let an account
 approve its own pull request. The cross-agent review is the `REVIEW: APPROVE` comment (AGENTS.md section 10) and you
