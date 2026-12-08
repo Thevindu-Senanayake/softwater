@@ -2,14 +2,49 @@
 
 ## Pinned versions
 
-| Component | Version | Pin date | Evidence |
-| --- | --- | --- | --- |
-| Gradle Wrapper | 9.3.1 | 2026-12-08 | `./gradlew --version` on Java 25.0.2. The distribution and generated wrapper JAR match Gradle's [published SHA-256 checksums](https://gradle.org/release-checksums/#v9.3.1). |
+Pins recorded on 2026-12-08. The Gradle version catalog pins the Spring Boot and Modulith BOMs and the dependencies outside them. Managed versions below were resolved through the Spring Boot BOM.
+
+| Component | Version | Pin source |
+| --- | --- | --- |
+| Gradle Wrapper | 9.3.1 | `gradle-wrapper.properties`. The distribution and generated wrapper JAR match [the published checksums](https://gradle.org/release-checksums/#v9.3.1). |
+| Java | 21 | Gradle toolchain. Verified with Temurin 21.0.13.1. The wrapper also starts on Java 25.0.2. |
+| Spring Boot | 4.2.0 | Spring Boot plugin and BOM |
+| Spring dependency management plugin | 1.1.7 | Version catalog |
+| Spring Framework | 7.1.0 | Boot BOM |
+| Spring Security | 7.2.0 | Boot BOM |
+| Spring Batch | 6.1.0 | Boot BOM |
+| Spring Modulith | 2.2.0 | Modulith BOM |
+| Jackson | 3.1.8 | Boot BOM |
+| Hibernate ORM | 7.4.15.Final | Boot BOM |
+| Flyway | 12.11.0 | Boot BOM |
+| Testcontainers | 2.0.5 | Boot BOM |
+| JUnit Jupiter and Platform | 6.1.3 | Boot BOM (D-099) |
+| AssertJ | 3.27.7 | Boot BOM |
+| springdoc-openapi | 3.2.1 | Version catalog |
+| Firebase Admin | 9.12.0 | Version catalog |
+| REST Assured | 7.0.0 | Version catalog |
+| WireMock standalone | 3.13.2 | Version catalog |
+| jqwik | 1.10.2 | Version catalog |
+| ArchUnit | 1.5.1 | Version catalog |
+| JaCoCo | 0.8.14 | Version catalog |
 
 ## T0-SPIKE-A
 
-| Criterion | Result | Evidence | Required spec changes |
-| --- | --- | --- | --- |
-| S0-12 | BLOCKED | Spring Framework 7's `SpringExtension`, used by `@SpringBootTest` for the `@MockitoBean` probe, requires JUnit Jupiter 6 or higher. [Spring Framework 7 test documentation](https://docs.spring.io/spring/reference/7.0/testing/testcontext-framework/support-classes.html) | Use the Boot-managed JUnit Jupiter 6 release for the spike and update the JUnit 5 requirements in `specs/00-ARCHITECTURE.md` §2 and `specs/01-platform-and-identity.md` §4.1, subject to the maintainer's decision on SW-99. |
+Use fully qualified class names in the Tests column. `Boot4SpikeReportTest` runs the named classes with the JUnit Platform. Use `—` for a criterion with command-only evidence.
 
-The wrapper startup and checksum verification cover the Gradle portion of S0-1. The skeleton build and the other spike criteria are pending.
+| Criterion | Result | Tests | Evidence | Required spec changes |
+| --- | --- | --- | --- | --- |
+| S0-1 | PASS | — | `./gradlew build` | None. See the version table. The spike archive is a plain JAR. PI-01 supplies the application entry point. |
+| S0-2 | PASS | `com.softwater.spike.SchemaRulesSpikeTest` | `bash contracts/compile.sh` (169 files), `./gradlew :app:dependencies` (contains `project :contracts`), `./gradlew test --tests '*SchemaRulesSpikeTest'` (zero violations) | None |
+| S0-6 | PASS | `com.softwater.spike.JacksonMoneySpikeTest` | `./gradlew test --tests '*JacksonMoneySpikeTest'` | Use `tools.jackson.databind.module.SimpleModule` with `ValueSerializer` and `ValueDeserializer` in spec 01 §4.7. A module bean is registered on Boot's `JsonMapper`. |
+| S0-11 | PASS | `com.softwater.spike.SecuritySpikeIT` | `./gradlew test --tests '*SecuritySpikeIT'` | In spec 01 §4.4, use `AuthorizationManagerBeforeMethodInterceptor` with an annotation pointcut. Configure `NimbusJwtDecoder` using `JwtValidators.createDefaultWithIssuer` and `JwtAudienceValidator`. |
+| S0-12 | PASS | `com.softwater.spike.OpenApiSpikeIT`, `com.softwater.spike.MockBeanReplacementSpikeTest` | `./gradlew test --tests '*OpenApiSpikeIT' --tests '*MockBeanReplacementSpikeTest'` | Use `org.springdoc:springdoc-openapi-starter-webmvc-ui` for spec 01 §4.12. Replace `@MockBean` and `@SpyBean` with Framework's `@MockitoBean` and `@MockitoSpyBean` from `org.springframework.test.context.bean.override.mockito`. The Spring test extension runs on Boot-managed Jupiter 6 (D-099). |
+| S0-13 | PASS | `com.softwater.spike.RestAssuredSpikeIT`, `com.softwater.spike.WireMockSpikeIT`, `com.softwater.spike.JqwikSpikeTest`, `com.softwater.spike.ArchUnitSpikeTest` | `./gradlew test --tests '*RestAssuredSpikeIT' --tests '*WireMockSpikeIT' --tests '*JqwikSpikeTest' --tests '*ArchUnitSpikeTest'` | In spec 01 §4.1, use REST Assured's `ObjectMapperType.JACKSON_3` for explicit Jackson 3 mapping and `org.wiremock:wiremock-standalone` to keep WireMock's server dependencies isolated. |
+
+### Verified build and test APIs
+
+- Boot 4 uses `spring-boot-starter-webmvc`, `spring-boot-starter-security-oauth2-resource-server`, and `spring-boot-starter-webmvc-test`. The last provides `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`.
+- `org.springframework.boot.test.web.server.LocalServerPort` supplies the random HTTP port used by the OpenAPI and REST Assured probes.
+- The resource-server probe generates an RSA signing key in memory and publishes its public JWKS through WireMock. The separate checked-in fixture contains public key material for the WireMock proof.
+- The schema test scans each module's migrations together for RLS coverage. It treats a UUID `org_id` primary key as non-null and verifies that duplicate migration versions fail.
+- `integrationTest` can use `testFixtures` and ordinary test dependencies. PI-01 owns wiring it into `check`.
