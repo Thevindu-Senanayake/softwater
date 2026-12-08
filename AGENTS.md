@@ -9,7 +9,8 @@ exactly. The human runbook for the orchestrator is `docs/agents/workflow.md`.
   cross-module interfaces), `schema/` (Flyway SQL and the v1-to-v2 mapping), `jira/tasks/*.md` (139 task briefs, one per
   Jira task), `golden-master/decisions/diff-decisions.yml` (registry of intentional differences from v1), `tools/`
   (checkers). Application code is added task by task, starting with T0-SPIKE-A.
-- The v1 system at `$V1_REPO` (default `../softwater-backend`, D-086) is **read-only for every agent**: read the v1
+- The v1 system at `$V1_REPO` (default `../softwater-backend` next to the main checkout, D-086; from a worktree it is the
+  absolute path in your prompt) is **read-only for every agent**: read the v1
   files a brief cites, never change, commit to, branch or push the v1 repository.
 - **Tasks V1-01..V1-08 (module `v1`, epic SW-1) are out of scope for agents.** The dispatcher never offers them; if you
   are given one anyway, do not start it and tell the human. No v2 task depends on them.
@@ -79,8 +80,11 @@ pick one silently.
 - **Every commit is signed** with the signing key already configured for this repository (`commit.gpgsign=true`).
   Never use `--no-gpg-sign`, `-c commit.gpgsign=false` or any other way to skip signing, and never change the signing
   configuration. If signing fails, stop and tell the human (section 6); do not commit unsigned.
-- Do not amend or rebase commits that are already pushed, and never force-push.
-- `pr-guard` rejects co-author trailers; the `main` ruleset rejects unsigned commits.
+- Do not amend or rebase commits that are already pushed. The one exception: when the human asks you to bring your
+  branch up to date, `git fetch` and `git rebase origin/main` (each rebased commit is signed again), then
+  `git push --force-with-lease` to your own `task/<ID>` branch. Never force-push anything else, and never use GitHub's
+  "Update branch" button.
+- `pr-guard` rejects co-author trailers and unsigned commits on your branch. Pull requests are merged with rebase.
 
 ## 6. STOP-AND-ASK
 
