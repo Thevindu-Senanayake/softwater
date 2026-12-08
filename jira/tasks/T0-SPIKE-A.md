@@ -43,6 +43,7 @@ A compiling Gradle skeleton (`:contracts` + `:app`, seven empty module stubs) pr
 
 | Path | Create/modify | Purpose |
 |---|---|---|
+| `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`, `gradle/wrapper/gradle-wrapper.properties` | create | Gradle Wrapper made by `gradle wrapper` from the official Gradle distribution, with `distributionSha256Sum` set; `gradlew` is LF and executable in git; the Gradle version is a row of the version table in `docs/boot4-spike.md` (G-89) |
 | `settings.gradle.kts` | create | `rootProject.name = "softwater-backend-v2"`, `include(":contracts")`, `include(":app")` |
 | `app/build.gradle.kts` | create | plugins `java`, `java-test-fixtures`, `jacoco`, Spring Boot plugin, dependency management; `implementation(project(":contracts"))`; source set `integrationTest` with the `testFixtures` classpath, which spikes B..E write into (D-098; PI-01 adds `e2eTest` and the `check` wiring) |
 | `gradle/libs.versions.toml` | create | every version pinned with the pin date |
