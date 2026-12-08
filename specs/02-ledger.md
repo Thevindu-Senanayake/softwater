@@ -402,7 +402,7 @@ Prerequisites are task ids, exactly the `prerequisites` column of `specs/task-da
 
 ## 9. Test specification
 
-Frameworks: JUnit 5, AssertJ, jqwik, Testcontainers (Postgres 16), Spring Boot Test, MockMvc/REST Assured, ArchUnit, Modulith. Naming `<Class>Test` (unit), `<Class>IT` (integration, Gradle `integrationTest`), `<Class>E2E` (`e2eTest`). IDs below must appear in `@DisplayName`/`@Tag` so `SpecCoverageTest` can trace coverage. Samples using `@MockBean`/`@SpyBean` are PROVISIONAL (06 s9).
+Frameworks: JUnit Jupiter 6 (D-099), AssertJ, jqwik, Testcontainers (Postgres 16), Spring Boot Test, MockMvc/REST Assured, ArchUnit, Modulith. Naming `<Class>Test` (unit), `<Class>IT` (integration, Gradle `integrationTest`), `<Class>E2E` (`e2eTest`). IDs below must appear in `@DisplayName`/`@Tag` so `SpecCoverageTest` can trace coverage. Samples using `@MockBean`/`@SpyBean` are PROVISIONAL (06 s9).
 
 ### 9.1 Unit (no DB)
 - **U-BAL-1/2** signed balance math (income negative; reversal continues stream; lending vs normal independent).
