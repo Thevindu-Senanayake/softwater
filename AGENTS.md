@@ -62,6 +62,8 @@ pick one silently.
   `golden-master/`, `.github/`, `AGENTS.md`, `CLAUDE.md`, `docs/agents/`, `tools/agents/`, `tools/jira/`. The pull
   request check `agent-guard` enforces this (`tools/agents/pr-guard.js`). A human may allow an exception with the
   pull request label `spec-change`.
+- Never add the labels `spec-change` or `maintenance` yourself; only the maintainer does. `maintenance` marks the
+  maintainer's own upkeep pull requests (docs, tools, workflow) that are not a task.
 - Never edit a task brief or a spec to make your work pass. If a brief is wrong, STOP-AND-ASK.
 - Shared files have one owner each. For example, `.github/workflows/ci.yml` and `.gitignore` are created by PI-01 and
   extended only by the tasks whose briefs list them (`ci.yml`: PI-02, PI-08, TM-00, TM-01, TM-09, TM-10, TM-12, TM-13,

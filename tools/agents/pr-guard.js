@@ -8,6 +8,9 @@
 //   3. no environment file (.env, .env.*, except .env.example) is added or changed;
 //   4. no commit on the branch carries a co-author or agent trailer (AGENTS.md section 5a);
 //   5. the task is not a v1 task (V1-01..V1-08 are out of scope for agents).
+// A pull request with the label maintenance is not a task (repository upkeep by the maintainer: docs, tools, workflow):
+// checks 1 and 5 are skipped and protected paths are allowed; checks 3 and 4 still apply. Only the maintainer adds
+// the labels maintenance and spec-change (AGENTS.md section 5).
 // Commit signatures are enforced by the main branch ruleset, not here.
 //
 // Usage: node tools/agents/pr-guard.js [--base REF] [--branch NAME] [--title TEXT] [--labels a,b]
@@ -67,27 +70,31 @@ function main() {
   const ids = new Set(taskIds());
   const errs = [];
 
+  const maint = labels.includes('maintenance');
   const tm = title.match(/^([A-Z][A-Z0-9-]*) \((SW-\d+)\):\s/) || [];
   const fromTitle = tm[1];
   const fromBranch = (branch.match(/^task\/([A-Z][A-Z0-9-]*)$/) || [])[1];
-  const id = fromTitle || fromBranch;
-  if (title && !fromTitle) errs.push(`title must start "<ID> (<Jira key>): ", for example "PI-01 (SW-109): ..." (title "${title}")`);
-  if (!id) errs.push(`no task id: title must start "<ID> (<Jira key>): " or branch must be "task/<ID>" (title "${title}", branch "${branch}")`);
-  else if (!ids.has(id)) errs.push(`task id ${id} has no brief jira/tasks/${id}.md`);
-  else if (brief(id).module === 'v1') errs.push(`task ${id} changes the v1 repository and is out of scope for agents`);
-  else if (tm[2] && keys()[id] !== tm[2]) errs.push(`title names Jira key ${tm[2]} but ${id} is ${keys()[id] || 'not in jira/keys.csv'}`);
-  if (fromTitle && fromBranch && fromTitle !== fromBranch) errs.push(`title names ${fromTitle} but branch names ${fromBranch}`);
+  const id = maint ? null : fromTitle || fromBranch;
+  if (maint) { if (fromTitle || fromBranch) errs.push(`label maintenance is for work that is not a task, but the ${fromTitle ? 'title' : 'branch'} names task ${fromTitle || fromBranch}`); }
+  else {
+    if (title && !fromTitle) errs.push(`title must start "<ID> (<Jira key>): ", for example "PI-01 (SW-109): ..." (title "${title}")`);
+    if (!id) errs.push(`no task id: title must start "<ID> (<Jira key>): " or branch must be "task/<ID>" (title "${title}", branch "${branch}")`);
+    else if (!ids.has(id)) errs.push(`task id ${id} has no brief jira/tasks/${id}.md`);
+    else if (brief(id).module === 'v1') errs.push(`task ${id} changes the v1 repository and is out of scope for agents`);
+    else if (tm[2] && keys()[id] !== tm[2]) errs.push(`title names Jira key ${tm[2]} but ${id} is ${keys()[id] || 'not in jira/keys.csv'}`);
+    if (fromTitle && fromBranch && fromTitle !== fromBranch) errs.push(`title names ${fromTitle} but branch names ${fromBranch}`);
+  }
 
   let files;
   try { files = git('diff', '--name-only', '--diff-filter=ACMRD', `${base}...HEAD`).split('\n').filter(Boolean); }
   catch (e) { console.error(`cannot diff against ${base}: ${e.message.split('\n')[0]}`); process.exit(2); }
 
   const allowed = id && ids.has(id) ? allowedPatterns(id) : [];
-  const exempt = labels.includes('spec-change');
+  const exempt = labels.find(l => l === 'spec-change' || l === 'maintenance');
   for (const f of files) {
     if (ENV_FILE.test(f) && !/\.env\.example$/.test(f)) errs.push(`environment file in the diff: ${f}`);
     if (PROTECTED.some(r => r.test(f)) && !allowed.some(r => r.test(f))) {
-      if (exempt) console.log(`  allowed by label spec-change: ${f}`);
+      if (exempt) console.log(`  allowed by label ${exempt}: ${f}`);
       else errs.push(`protected path not in the "Files to create or modify" table of ${id || '?'}: ${f}`);
     }
   }
@@ -100,7 +107,7 @@ function main() {
   catch (e) { console.error(`cannot list commits since ${base}: ${e.message.split(/\r?\n/)[0]}`); process.exit(2); }
   for (const c of commits) { const [h, body] = c.split(US); const m = (body || '').match(TRAILER); if (m) errs.push(`commit ${h.slice(0, 10)} has a forbidden trailer or attribution line: "${m[0]}"`); }
 
-  console.log(`pr-guard: task ${id || '?'} | base ${base} | ${commits.length} commits | ${files.length} changed files | ${errs.length} problems`);
+  console.log(`pr-guard: ${maint ? 'maintenance' : 'task ' + (id || '?')} | base ${base} | ${commits.length} commits | ${files.length} changed files | ${errs.length} problems`);
   errs.forEach(e => console.log('  ' + e));
   return errs.length ? 1 : 0;
 }
