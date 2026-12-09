@@ -94,8 +94,10 @@ async function jiraTasks() {
 // session id are read back from the log, so a run can be resumed with a follow-up message.
 const AGENTS = {
   codex: {
-    start: () => ['codex', ['exec', '--json', '--full-auto', '-c', 'sandbox_workspace_write.network_access=true', '-']],
-    resume: sid => ['codex', ['exec', '--json', '--full-auto', '-c', 'sandbox_workspace_write.network_access=true', 'resume', sid, '-']],
+    // codex-cli 0.174: --approve-for-me replaced --full-auto (workspace-write sandbox, automatic approval review);
+    // resume keeps the session's sandbox and takes its options after the subcommand.
+    start: () => ['codex', ['exec', '--json', '--approve-for-me', '-c', 'sandbox_workspace_write.network_access=true', '-']],
+    resume: sid => ['codex', ['exec', 'resume', '--json', '-c', 'sandbox_workspace_write.network_access=true', sid, '-']],
     parse(text) {
       let sid = null, last = '';
       for (const line of text.split(/\r?\n/)) {
