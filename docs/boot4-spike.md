@@ -27,6 +27,7 @@ Pins recorded on 2026-12-08. The Gradle version catalog pins the Spring Boot and
 | jqwik | 1.10.2 | Version catalog |
 | ArchUnit | 1.5.1 | Version catalog |
 | JaCoCo | 0.8.14 | Version catalog |
+| Foojay toolchain resolver | 1.0.0 | `settings.gradle.kts`. Downloads the JDK 21 toolchain when none is installed. |
 
 ## T0-SPIKE-A
 

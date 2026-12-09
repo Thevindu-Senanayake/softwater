@@ -1,0 +1,16 @@
+# Secrets (AGENTS.md: never commit .env files)
+.env
+.env.*
+!.env.example
+
+# Build output
+.gradle/
+build/
+.kotlin/
+app/.jqwik-database
+.jqwik-database
+
+# Local tool output
+tools/agents/out/
+tools/coverage/*.json
+node_modules/
