@@ -49,3 +49,13 @@ Use fully qualified class names in the Tests column. `Boot4SpikeReportTest` runs
 - The resource-server probe generates an RSA signing key in memory and publishes its public JWKS through WireMock. The separate checked-in fixture contains public key material for the WireMock proof.
 - The schema test scans each module's migrations together for RLS coverage. It treats a UUID `org_id` primary key as non-null and verifies that duplicate migration versions fail.
 - `integrationTest` can use `testFixtures` and ordinary test dependencies. PI-01 owns wiring it into `check`.
+
+## T0-SPIKE-B
+
+Spring Boot 4.2.0, Spring Modulith 2.2.0, and Testcontainers 2.0.5 use the pins recorded on 2026-12-08 above.
+
+| Criterion | Result | Tests | Evidence | Required spec changes |
+| --- | --- | --- | --- | --- |
+| S0-4 | PASS | `com.softwater.architecture.ModularityTests`, `com.softwater.architecture.ModularityNegativeTest` | `./gradlew test --tests '*ModularityTests' --tests '*ModularityNegativeTest'`. All 14 platform API packages merge into `platform::api`, including contract types from the contracts JAR. The isolated `customers` fixture's reference to `billing.internal` makes `verify()` throw. | None. |
+| S0-5 | PASS | `com.softwater.architecture.AllowedEdgesTest` | `./gradlew test --tests '*AllowedEdgesTest'`. The seven declared dependency sets resolved by Modulith match `allowed-edges.csv`. | None. |
+| S0-8 | BLOCKED | `com.softwater.spike.ModulithEventsSpikeIT` | `./gradlew integrationTest --tests '*ModulithEventsSpikeIT'` compiles the test. Docker Desktop stalled at container startup. Separately, the pinned JDBC JAR's `schemas/v2/schema-postgresql.sql` and `schemas/v2/schema-postgresql-archive.sql` match both V2 tables: nine columns each, with no missing, extra, or changed columns, including types and nullability. `TIMESTAMP WITH TIME ZONE` and `INT` are PostgreSQL aliases for `timestamptz` and `integer`. | No V2 column changes. The JDBC artifact declares `spring.modulith.events.jdbc.schema=platform` for spec 01 §4.2, with `spring.modulith.events.jdbc.schema-initialization.enabled=false` when Flyway owns the DDL. Runtime verification is pending. |
