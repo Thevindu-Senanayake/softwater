@@ -80,6 +80,6 @@ create table platform.batch_job_execution_context (
 
 create sequence platform.batch_step_execution_seq maxvalue 9223372036854775807 no cycle;
 create sequence platform.batch_job_execution_seq  maxvalue 9223372036854775807 no cycle;
-create sequence platform.batch_job_seq            maxvalue 9223372036854775807 no cycle;
+create sequence platform.batch_job_instance_seq   maxvalue 9223372036854775807 no cycle;   -- Batch 6 name (D-100)
 
 call platform.grant_app('platform');
