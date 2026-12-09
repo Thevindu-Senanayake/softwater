@@ -29,7 +29,7 @@ class FlywaySpikeIT {
             for (var module : ordered) {
                 database.withFlyway(module, flyway -> {
                     flyway.validate();
-                    assertThat(flyway.info().applied()).isNotEmpty();
+                    assertThat(flyway.info().current().getVersion()).isNotNull();
                 });
             }
         }
@@ -51,9 +51,14 @@ class FlywaySpikeIT {
             });
             database.withFlyway("identity", flyway -> {
                 flyway.validate();
-                assertThat(flyway.info().applied()).hasSize(1);
                 assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("1");
             });
+            assertThat(JdbcClient.create(database.ownerDataSource()).sql("""
+                    select version
+                    from identity.flyway_schema_history
+                    where version is not null
+                    order by installed_rank
+                    """).query(String.class).list()).containsExactly("1");
         }
     }
 }
