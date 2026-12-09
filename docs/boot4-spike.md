@@ -71,3 +71,11 @@ Verified 2026-12-10 with the 2026-12-08 version catalog and BOM pins. The data-l
 | S0-16 | PASS | `com.softwater.spike.HibernateConverterSpikeIT` | `./gradlew integrationTest --tests '*SpikeIT'` | None. Brief gap G-92 authorizes the test-only `JpaSpikeEntities.MoneySample` mapping of `identity.package.rental` (`numeric(20,2)`) for the `12.50` round-trip. The UUID sample uses `migration.run.id` from platform V4. Hibernate validates all six column families with `spring.jpa.hibernate.ddl-auto=validate`. |
 | S0-17 | PASS | `com.softwater.spike.JdbcClientSpikeIT` | `./gradlew integrationTest --tests '*SpikeIT'` | None. `NamedParameterJdbcTemplate.batchUpdate` reported 1 for each of 1,000 journal inserts. `JdbcClient` locked account rows in ID order and read the latest visible journal line per account with `distinct on`. |
 | S0-18 | PASS | `com.softwater.spike.JpaPropertiesSpikeIT` | `./gradlew integrationTest --tests '*SpikeIT'` | In spec 01 §3.3, use `spring.jpa.open-in-view=false`, `spring.jpa.properties.hibernate.jdbc.time_zone=UTC` and `spring.jpa.properties.hibernate.cache.use_second_level_cache=false` as the Boot configuration keys. |
+
+## T0-SPIKE-C
+
+| Criterion | Result | Tests | Evidence | Required spec changes |
+| --- | --- | --- | --- | --- |
+| S0-9 | FAIL (decision pending) | — | Compare `schema/platform/V3__platform_batch.sql` with `org/springframework/batch/core/schema-postgresql.sql` in the pinned `spring-batch-core-6.1.0.jar` (2026-12-08). The artifact's JDBC repository configuration uses the `JOB_INSTANCE_SEQ` suffix. | Have PI-02 align V3 with the Batch 6 PostgreSQL schema by replacing `platform.batch_job_seq` with `platform.batch_job_instance_seq`. Update the V3 entry and assumption A-PLT-02 in spec 01 §§3.1 and 10. |
+
+After normalizing the table prefix, constraint names, explicit `DEFAULT NULL` clauses, and Softwater's `platform.grant_app` call, the DDL diff is one sequence name. The partition and RLS tests are pending the S0-9 decision.
