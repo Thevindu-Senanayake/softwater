@@ -40,6 +40,9 @@ Spring Modulith 2 verifies the seven-module structure against the allowed-edges 
 | Path | Create/modify | Purpose |
 |---|---|---|
 | `app/src/test/resources/allowed-edges.csv` | create | machine copy of the table in `00-ARCHITECTURE.md` s4 |
+| `app/src/main/java/com/softwater/SoftwaterApplication.java` | create | `@SpringBootApplication`, `@ConfigurationPropertiesScan` (spec 01 s4); needed by `ApplicationModules.of(SoftwaterApplication.class)` in S0-4; PI-01 completes it (G-90) |
+| `app/src/main/java/com/softwater/{platform,identity,ledger,customers,inventory,billing,notifications}/package-info.java` | modify | `@ApplicationModule(allowedDependencies = {...})` from `00-ARCHITECTURE.md` s4, so `verify()` checks the allowed-edges table (G-90) |
+| `app/build.gradle.kts` | modify | add `B` to the spikes whose report gate sees the `integrationTest` classpath (`ModulithEventsSpikeIT`, G-90) |
 | `app/src/test/java/com/softwater/architecture/{ModularityTests,ModularityNegativeTest,AllowedEdgesTest}.java` | create | S0-4, S0-5 |
 | `app/src/integrationTest/java/com/softwater/spike/ModulithEventsSpikeIT.java` | create | S0-8 |
 | `app/src/main/java/com/softwater/platform/api/{tenant,security,error,event,task,money,id,paging,idempotency,time,audit,files,crypto,installment}/package-info.java` | create | `@NamedInterface("api")` on each of the 14 packages |
