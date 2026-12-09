@@ -1,0 +1,27 @@
+# Pinned 2026-12-08. The Spring Boot BOM pins its managed dependencies.
+[versions]
+gradle = "9.3.1"
+java = "21"
+boot = "4.2.0"
+dependency-management = "1.1.7"
+modulith = "2.2.0"
+springdoc = "3.2.1"
+firebase-admin = "9.12.0"
+rest-assured = "7.0.0"
+wiremock = "3.13.2"
+jqwik = "1.10.2"
+archunit = "1.5.1"
+jacoco = "0.8.14"
+
+[libraries]
+modulith-bom = { module = "org.springframework.modulith:spring-modulith-bom", version.ref = "modulith" }
+springdoc-webmvc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
+firebase-admin = { module = "com.google.firebase:firebase-admin", version.ref = "firebase-admin" }
+rest-assured = { module = "io.rest-assured:rest-assured", version.ref = "rest-assured" }
+wiremock = { module = "org.wiremock:wiremock-standalone", version.ref = "wiremock" }
+jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
+archunit = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "boot" }
+dependency-management = { id = "io.spring.dependency-management", version.ref = "dependency-management" }

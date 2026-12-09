@@ -311,7 +311,7 @@ Capabilities the build must provide (artifact coordinates are recorded by the sp
 | Spring Modulith (core, JDBC event registry, test), Spring Batch 6 (+ test) | events, batch jobs of other modules |
 | Micrometer Prometheus registry, Micrometer tracing bridge OTel, OTLP exporter, springdoc 3.x | observability, OpenAPI |
 | `firebase-admin`, UUID v7 is **not** a dependency (`Ids` is in `contracts/`) | identity.idp, platform.files |
-| Test: JUnit 5, AssertJ, Testcontainers (Postgres), ArchUnit, jqwik, WireMock, REST Assured, `spring-security-test` | testFixtures / test / e2eTest |
+| Test: JUnit Jupiter 6 (D-099), AssertJ, Testcontainers (Postgres), ArchUnit, jqwik, WireMock, REST Assured, `spring-security-test` | testFixtures / test / e2eTest |
 | **Not included**: Redis starter or client (D-028), Kafka (Phase 8), jOOQ, Spring Data JDBC, any code generator (D-081) | - |
 
 Data access rule (D-081): identity, customers, inventory and notifications use JPA (platform has no entities; its internals use `JdbcClient`); ledger and billing use `JdbcClient` / `NamedParameterJdbcTemplate` with plain SQL in text blocks

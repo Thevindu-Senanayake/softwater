@@ -638,7 +638,7 @@ A task type with no registered handler answers `501 NOT_IMPLEMENTED`. Notificati
 ---------------------------------------------------------------------------------------------------
 # PART C — Test specification (both modules)
 
-Conventions: JUnit 5 + AssertJ; integration tests extend `AbstractPostgresIT` (Testcontainers `postgres:16`, per-module Flyway applied, `TenantContext` helper `asOrg(orgId, ...)`);
+Conventions: JUnit Jupiter 6 (D-099) + AssertJ; integration tests extend `AbstractPostgresIT` (Testcontainers `postgres:16`, per-module Flyway applied, `TenantContext` helper `asOrg(orgId, ...)`);
 the ledger, customers, identity doubles are the owners' `Fake<Interface>` from `testFixtures` (`FakePostingApi` TF-2 records `PostingCommand`s and returns synthetic `PostedEntry`s; `FakeConnectionSelectionApi`, `FakeComplaintMeterApi`, `FakePartyQuery`, `FakeConnectionQuery` CUST-2; `FakeUserApi`, `FakeExpenseCategoryQuery`, `FakeComplaintMetadataQuery`, `FakeOrgQuery`, `FakeSecretCipher`, `FakeTaskRetryHandler` TF-1), never Mockito on a contract (C-8). `FakeSmsSender` and `FakeEmailSender` are module-internal and live in NOT-3's test source set (B5).
 Naming: `UT-` unit, `IT-` integration, `PT-` property (jqwik), `E2E-` full-app black box (`src/e2eTest`, `@SpringBootTest(webEnvironment = RANDOM_PORT)`, real ledger and billing modules, fake SMS/email senders), `PERF-` load.
 Module end-to-end IDs follow D-030: `E2E-INV-nn` and `E2E-NOTIF-nn` (the module code of notifications is `NOTIF`; see Reconciliation log note on the requested `E2E-NOT-nn`).
