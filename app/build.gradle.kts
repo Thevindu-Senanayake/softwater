@@ -87,7 +87,7 @@ tasks.test {
     inputs.file(rootProject.layout.projectDirectory.file("docs/boot4-spike.md"))
     inputs.file(rootProject.layout.projectDirectory.file("specs/00-DECISIONS.md"))
     systemProperty("spike", selectedSpike.get())
-    if (selectedSpike.get() in setOf("C", "D", "E")) {
+    if (selectedSpike.get() in setOf("B", "C", "D", "E")) {
         // Later reports name integration tests; make their classes visible to the report gate.
         classpath += integrationTest.runtimeClasspath
     }
