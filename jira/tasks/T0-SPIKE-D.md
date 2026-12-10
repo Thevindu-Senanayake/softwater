@@ -64,7 +64,7 @@ The data layer of Boot 4 is proven on Postgres 16: per-module Flyway instances i
 
 ## Interfaces
 
-- Platform objects of `schema/platform/V1..V4` (files in front matter); `ledger.journal_line` for S0-17 test data only.
+- Platform objects of `schema/platform/V1..V4` (files in front matter); `ledger.journal_line` for S0-17 test data only; `identity.package` (column `rental numeric(20,2)`) for the S0-16 Money sample only, mapped by a test-only entity under `app/src/integrationTest/` (no platform table has a `numeric(20,2)` column; G-92).
 - `TenantContext` and `Money` contracts (Read first).
 
 ## Acceptance criteria
@@ -79,7 +79,7 @@ The data layer of Boot 4 is proven on Postgres 16: per-module Flyway instances i
 ## Out of scope
 
 - Platform tables beyond `schema/platform/V1..V4`.
-- Production `ModuleFlywayRunner`/`ModuleCatalog` (PI-02); hardened tenancy and ArchUnit rule 9 (PI-04); identity entities (PI-09).
+- Production `ModuleFlywayRunner`/`ModuleCatalog` (PI-02); hardened tenancy and ArchUnit rule 9 (PI-04); production identity entities (PI-09; the S0-16 test-only mapping of `identity.package` is not one, G-92).
 
 ## Assumptions and open questions
 
