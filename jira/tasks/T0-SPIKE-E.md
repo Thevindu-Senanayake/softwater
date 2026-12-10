@@ -41,7 +41,9 @@ The observability property names of Boot 4 (Prometheus scrape, OTLP trace export
 |---|---|---|
 | `app/src/integrationTest/java/com/softwater/spike/{ObservabilitySpikeIT,QueryCountSpikeIT}.java` | create | S0-19, S0-20 |
 | `app/src/testFixtures/java/com/softwater/testsupport/QueryCountAssert.java` | create | `assertMax(n)` over datasource-proxy counts |
-| `app/testing-layers.gradle.kts` | create | pitest and test-retry plugin wiring (07 TM-01 extends it) |
+| `app/testing-layers.gradle.kts` | create | pitest and test-retry plugin configuration (07 TM-01 extends it) |
+| `gradle/libs.versions.toml` | modify | pin every version this spike uses with the pin date (Behaviour 2), including the pitest, pitest JUnit 5 and test-retry plugins as `[plugins]` aliases (G-93) |
+| `app/build.gradle.kts` | modify | declare the pitest and test-retry plugins in the `plugins {}` block through their `libs.plugins` aliases (a script applied with `apply(from)` cannot resolve plugins by id) and add the single line `apply(from = "testing-layers.gradle.kts")`; nothing else (G-93) |
 | `app/src/main/java/com/softwater/spike/ and app/src/test/java/com/softwater/spike/ (sample class and flaky sample test)` | create | S0-21 targets |
 | `docs/boot4-spike.md` | modify | append rows S0-19, S0-20, S0-21 |
 
