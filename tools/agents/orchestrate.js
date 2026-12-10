@@ -78,6 +78,9 @@ async function jira(method, p, body) {
   return r.status === 204 ? null : r.json();
 }
 async function toStatus(key, name) {
+  // idempotent: a poll cut short by a network error after the move can retry it safely
+  const { fields } = await jira('GET', `/rest/api/2/issue/${key}?fields=status`);
+  if (fields.status && fields.status.name === name) return;
   const { transitions } = await jira('GET', `/rest/api/2/issue/${key}/transitions`);
   const t = transitions.find(x => x.to && x.to.name === name);
   if (!t) throw new Error(`${key}: no transition to ${name}`);
