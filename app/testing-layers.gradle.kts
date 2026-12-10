@@ -40,10 +40,37 @@ tasks.withType<Test>().configureEach {
 
 val fixtureClasses = javaSourceSets.named("testFixtures").map { it.output }
 val fixtureJar = tasks.named<Jar>("testFixturesJar").flatMap { it.archiveFile }
+
+// Applied scripts cannot import the plugin extension types from the project script.
+extensions.getByName("pitest").withGroovyBuilder {
+    setProperty("pitestVersion", catalog.findVersion("pitest").get().requiredVersion)
+    setProperty("junit5PluginVersion", catalog.findVersion("pitest-junit5").get().requiredVersion)
+    // Use the Boot-managed launcher on both test classpaths.
+    setProperty("addJUnitPlatformLauncher", false)
+    setProperty("mainSourceSets", setOf(javaSourceSets["mutationSpike"]))
+    setProperty("testSourceSets", setOf(javaSourceSets["mutationSpike"]))
+    setProperty("targetClasses", setOf("com.softwater.spike.MutationSpikeSample"))
+    setProperty("targetTests", setOf("com.softwater.spike.MutationSpikeSampleTest"))
+    setProperty("mutationThreshold", 1)
+    setProperty("timestampedReports", false)
+    setProperty("outputFormats", setOf("HTML", "XML"))
+}
+
 tasks.named<Test>("test") {
     classpath = classpath.minus(files(fixtureJar)).plus(files(fixtureClasses))
     val retryMarker = temporaryDir.resolve("spike-e-retry-attempt")
     systemProperty("softwater.spike.retryMarker", retryMarker.absolutePath)
     doFirst { Files.deleteIfExists(retryMarker.toPath()) }
     reports.junitXml.mergeReruns.set(true)
+    extensions.getByName("retry").withGroovyBuilder {
+        setProperty("maxRetries", 1)
+        setProperty("failOnPassedAfterRetry", false)
+        "filter"(Action<Any> {
+            withGroovyBuilder {
+                getProperty("includeClasses").withGroovyBuilder {
+                    "add"("com.softwater.spike.TestRetrySpikeTest")
+                }
+            }
+        })
+    }
 }
