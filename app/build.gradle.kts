@@ -35,7 +35,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-jdbc")
-    implementation("org.springframework.boot:spring-boot-starter-batch")
+    implementation("org.springframework.boot:spring-boot-starter-batch-jdbc")
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("org.springframework.boot:spring-boot-starter-cache")
     implementation("com.github.ben-manes.caffeine:caffeine")
@@ -51,6 +51,7 @@ dependencies {
     implementation(libs.firebase.admin)
 
     testFixturesImplementation(project(":contracts"))
+    testFixturesImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.boot:spring-boot-starter-batch-test")
@@ -118,14 +119,26 @@ tasks.processResources {
     dependsOn(copyMigrations)
 }
 
+val selectedSpike = providers.systemProperty("spike").orElse("A")
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     systemProperty("softwater.rootDir", rootDir.absolutePath)
+    // Keep HTTP trace export assertions deterministic when application.yml is on the test classpath.
+    if (name == "integrationTest" || (name == "test" && selectedSpike.get() == "E")) {
+        systemProperty("management.tracing.sampling.probability", "1.0")
+    }
 }
 
-val selectedSpike = providers.systemProperty("spike").orElse("A")
+val fixtureClasses = sourceSets.testFixtures.map { it.output }
+val fixtureJar = tasks.testFixturesJar.flatMap { it.archiveFile }
+sourceSets.testFixtures {
+    // Modulith excludes Gradle's test class directories from its application scan.
+    java.destinationDirectory.set(layout.buildDirectory.dir("classes/java/fixtureTest"))
+}
+
 tasks.test {
     inputs.dir(rootProject.layout.projectDirectory.dir("schema"))
+    inputs.file(rootProject.layout.projectDirectory.file(".github/workflows/ci.yml"))
     inputs.file(rootProject.layout.projectDirectory.file("docs/boot4-spike.md"))
     inputs.file(rootProject.layout.projectDirectory.file("specs/00-DECISIONS.md"))
     systemProperty("spike", selectedSpike.get())
@@ -133,6 +146,7 @@ tasks.test {
         // Later reports name integration tests; make their classes visible to the report gate.
         classpath += integrationTest.runtimeClasspath
     }
+    classpath = classpath.minus(files(fixtureJar)).plus(files(fixtureClasses))
 }
 
 val coverageSuites = listOf("test", "integrationTest", "e2eTest")

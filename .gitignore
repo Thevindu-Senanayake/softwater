@@ -1,11 +1,11 @@
 # Secrets (AGENTS.md: never commit .env files)
-.env
-.env.*
+.env*
 !.env.example
 
 # Build output
 .gradle/
 build/
+!app/src/test/java/com/softwater/build/
 .kotlin/
 app/.jqwik-database
 .jqwik-database

@@ -1,0 +1,126 @@
+name: CI
+
+'on': [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  contracts-javac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: bash contracts/compile.sh
+
+  unit-and-architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: ./gradlew test --no-daemon
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: unit-and-architecture-reports
+          path: app/build/reports
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: ./gradlew integrationTest --no-daemon
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: integration-reports
+          path: app/build/reports
+
+  e2e:
+    needs: [unit-and-architecture, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: ./gradlew e2eTest jacocoTestReport jacocoTestCoverageVerification --no-daemon
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: e2e-and-coverage-reports
+          path: app/build/reports
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+      - uses: aquasecurity/trivy-action@v0.36.0
+        if: ${{ !cancelled() }}
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+  brief-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: v2
+          fetch-depth: 0
+      - name: Check for brief and spec changes
+        id: brief-paths
+        working-directory: v2
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            changed=$(git diff --name-only "$BASE_SHA" HEAD -- jira/ specs/)
+            if [ -z "$changed" ]; then
+              exit 0
+            fi
+          fi
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+      - name: Check out the v1 repository (read-only)
+        if: ${{ steps.brief-paths.outputs.changed == 'true' && vars.V1_REPOSITORY != '' }}
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ vars.V1_REPOSITORY }}
+          token: ${{ secrets.V1_REPO_TOKEN || github.token }}
+          path: v1
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        if: steps.brief-paths.outputs.changed == 'true'
+        with:
+          node-version: '22'
+      - name: Lint task briefs
+        if: steps.brief-paths.outputs.changed == 'true'
+        working-directory: v2
+        env:
+          V1_REPO: ${{ github.workspace }}/v1
+          LINT_SKIP_V1: ${{ vars.V1_REPOSITORY == '' && '1' || '0' }}
+        run: node tools/lint-briefs.js
