@@ -129,6 +129,23 @@ logs are in `tools/agents/out/orchestrator/` (not committed). Builders need the 
 then `codex login`); tasks started elsewhere (for example in the Codex desktop app) are followed once their pull request
 is open, but their failures come back to you because the orchestrator cannot resume them.
 
+### Watching the agents
+
+Agents run hidden (no console windows) under `tools/agents/stamp.js`, which writes every log line with its time. To watch
+a task, open its session view:
+
+```
+node tools/agents/orchestrate.js show <ID>      one task
+node tools/agents/orchestrate.js show --all     every task the orchestrator tracks
+```
+
+Each opens a window (Windows Terminal when it is the default terminal) running `tools/agents/view.js <ID>`, which follows
+the task live: every builder and reviewer run under its own header, what the agent says, each command on one line
+(output only for failed commands), files edited (long runs grouped), and the orchestrator's status lines such as
+`pull request #11 open` or `approved · ready for the maintainer to merge`. `watch` opens the view of each builder it
+launches; `--no-show` turns that off. The view only reads the logs: closing it never stops an agent, and `show` reopens
+it with the whole history. `node tools/agents/view.js <ID> --once` prints the session in the current terminal.
+
 ## Scope: v1 tasks
 
 V1-01..V1-08 (epic SW-1, they change the v1 repository) are out of scope for agents: `ready.js` never offers them and
