@@ -78,6 +78,46 @@ tasks.register<Test>("integrationTest") {
     shouldRunAfter(tasks.test)
 }
 
+val e2eTest by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output + sourceSets.testFixtures.get().output
+    runtimeClasspath += sourceSets.main.get().output + sourceSets.testFixtures.get().output
+}
+
+configurations[e2eTest.implementationConfigurationName].extendsFrom(configurations.testImplementation.get())
+configurations[e2eTest.runtimeOnlyConfigurationName].extendsFrom(configurations.testRuntimeOnly.get())
+
+tasks.register<Test>("e2eTest") {
+    testClassesDirs = e2eTest.output.classesDirs
+    classpath = e2eTest.runtimeClasspath
+    shouldRunAfter("integrationTest")
+}
+
+tasks.check {
+    dependsOn("integrationTest", "e2eTest")
+}
+
+val schemaDirectory = rootProject.layout.projectDirectory.dir("schema")
+val migrationModules = providers.fileContents(schemaDirectory.file("modules.txt")).asText.map { contents ->
+    contents.lineSequence().map(String::trim).filter { it.isNotEmpty() && !it.startsWith("#") }.toList()
+}
+
+val copyMigrations by tasks.registering(Sync::class) {
+    into(layout.buildDirectory.dir("generated-resources/migrations"))
+    for (module in migrationModules.get()) {
+        from(schemaDirectory.dir(module)) {
+            into("db/migration/$module")
+        }
+    }
+}
+
+sourceSets.main {
+    resources.srcDir(copyMigrations)
+}
+
+tasks.processResources {
+    dependsOn(copyMigrations)
+}
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     systemProperty("softwater.rootDir", rootDir.absolutePath)
@@ -95,9 +135,32 @@ tasks.test {
     }
 }
 
-// PI-01 adds the application entry point and enables the executable archive.
-tasks.bootJar {
-    enabled = false
+val coverageSuites = listOf("test", "integrationTest", "e2eTest")
+val coverageData = files(coverageSuites.map { suite -> layout.buildDirectory.file("jacoco/$suite.exec") })
+tasks.jacocoTestReport {
+    executionData.setFrom(coverageData)
+    mustRunAfter(coverageSuites)
+}
+
+tasks.jacocoTestCoverageVerification {
+    dependsOn(coverageSuites)
+    executionData.setFrom(coverageData)
+    violationRules {
+        rule {
+            limit {
+                counter = "LINE"
+                minimum = "0.75".toBigDecimal()
+            }
+        }
+        rule {
+            element = "PACKAGE"
+            includes = listOf("com.softwater.platform.*", "com.softwater.identity.*")
+            limit {
+                counter = "LINE"
+                minimum = "0.85".toBigDecimal()
+            }
+        }
+    }
 }
 
 apply(from = "testing-layers.gradle.kts")

@@ -1,7 +1,10 @@
 package com.softwater.spike;
 
+import com.softwater.platform.api.error.BusinessException;
+import com.softwater.platform.api.error.ErrorCode;
 import com.softwater.platform.api.id.Ids;
 import com.softwater.platform.api.tenant.TenantContext;
+import com.softwater.platform.internal.tenant.TenantAwareDataSource;
 import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -18,7 +21,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import javax.sql.DataSource;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -26,6 +32,11 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class TenantRunAsSpikeIT {
     private static final UUID ORG_A = Ids.newId();
@@ -170,6 +181,39 @@ class TenantRunAsSpikeIT {
             new TransactionTemplate(support.transactionManager())
                     .executeWithoutResult(status -> assertThat(visibleOrgs(client)).isEmpty());
         }
+    }
+
+    @Test
+    void runnablePlatformScopeClearsTheRequiredTenantUntilItReturns() {
+        tenant.runAs(ORG_A, () -> {
+            assertThat(tenant.requireOrg()).isEqualTo(ORG_A);
+            tenant.runAsPlatform(() -> {
+                assertThat(visibleOrgs()).containsExactlyInAnyOrder(ORG_A, ORG_B);
+                assertThatThrownBy(tenant::requireOrg)
+                        .isInstanceOfSatisfying(BusinessException.class,
+                                exception -> assertThat(exception.code()).isEqualTo(ErrorCode.INVALID_ORG));
+            });
+            assertThat(tenant.requireOrg()).isEqualTo(ORG_A);
+            assertThat(visibleOrgs()).containsExactly(ORG_A);
+        });
+    }
+
+    @Test
+    void closesCredentialedConnectionWhenScopeInitializationFails() throws SQLException {
+        var target = mock(DataSource.class);
+        var connection = mock(Connection.class);
+        var scopeFailure = new SQLException("Could not initialize scope");
+        var closeFailure = new SQLException("Could not close connection");
+        when(target.getConnection("softwater_app", "unused")).thenReturn(connection);
+        when(connection.prepareStatement(anyString())).thenThrow(scopeFailure);
+        doThrow(closeFailure).when(connection).close();
+
+        var dataSource = new TenantAwareDataSource(target, tenant);
+
+        assertThatThrownBy(() -> dataSource.getConnection("softwater_app", "unused"))
+                .isSameAs(scopeFailure)
+                .satisfies(failure -> assertThat(failure.getSuppressed()).containsExactly(closeFailure));
+        verify(connection).close();
     }
 
     private List<UUID> visibleOrgs() {
