@@ -44,7 +44,7 @@ Paths: `B/` = `app/src/main/java/com/softwater/billing/`, `BT/` = `app/src/test/
 
 | Path | Create/modify | Purpose |
 |---|---|---|
-| `B/calc/Flags.java` | create | record of Q1-Q11 booleans bound from `billing.legacy-quirks.*`, defaults `true` |
+| `B/calc/Flags.java` | create | pure record of Q1-Q11 booleans (no Spring annotation, `calcIsPure`) with a `defaults()` factory returning every flag `true`; BILL-01's `BillingProperties` binds `billing.legacy-quirks.*` and builds it (G-95) |
 | `B/calc/BillingSnapshot.java`, `BillResult.java`, `Effects.java`, `PreviousBill.java`, `ScheduledReceipt.java`, `ScheduledAdjustment.java`, `SpecialNotes.java` | create | records of s4.1 |
 | `B/calc/Bill.java` | create | record of the columns of `billing.bill` (`schema/billing/V1__billing_schema.sql`), fields only, money as `Money`; BILL-06 adds the R10 methods (G-94) |
 | `B/internal/LedgerRemarks.java` | create | `combine`, `cheque`, `date` |

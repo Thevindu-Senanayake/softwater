@@ -49,7 +49,7 @@ Paths: `B/` = `app/src/main/java/com/softwater/billing/`.
 | `B/package-info.java` | modify (stub created by T0-SPIKE-A, `@ApplicationModule` set by PI-01; content must equal this cell) | `@ApplicationModule(allowedDependencies = {"platform::api","identity::api","identity::events","ledger::api","ledger::events","customers::api","customers::events","inventory::api"})` |
 | `B/api/package-info.java` | modify (created by T0-SPIKE-B; content must equal this cell) | `@NamedInterface("api")` |
 | `B/api/event/package-info.java` | modify (created by T0-SPIKE-B; content must equal this cell) | `@NamedInterface("events")` |
-| `B/internal/BillingProperties.java` | create | `@ConfigurationProperties("billing")`: `run.chunk-size=200`, `run.max-parallel=4`, `run.failure-mode`, `legacy-quirks.*` |
+| `B/internal/BillingProperties.java` | create | `@ConfigurationProperties("billing")`: `run.chunk-size=200`, `run.max-parallel=4`, `run.failure-mode`, `legacy-quirks.*` (builds BILL-02's pure `calc.Flags` from the Q1-Q11 values, G-95) |
 | platform `ModuleCatalog.ORDER` | verify only | reads `schema/modules.txt` (PI-02); `billing` must come after `inventory`, before `notifications`; no edit of platform code |
 | `schema/modules.txt` | verify | `billing` already last but one |
 | `app/src/integrationTest/java/com/softwater/billing/BillingFlywayIT.java` | create | migrate, re-run, table count |
