@@ -1,0 +1,4 @@
+softwater:
+  security:
+    firebase-project-id: softwater-test
+    allowed-origins: http://localhost:3000

@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/softwater}
+    username: ${DB_APP_USER:softwater_app}
+    password: ${DB_APP_PASSWORD:softwater_app_dev}
+
+softwater:
+  migration:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/softwater}
+    user: ${DB_OWNER_USER:softwater_owner}
+    password: ${DB_OWNER_PASSWORD:softwater_owner_dev}
+  security:
+    firebase-project-id: ${FIREBASE_PROJECT_ID:softwater-local}
+    allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000}

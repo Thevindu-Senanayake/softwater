@@ -28,7 +28,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -60,14 +59,13 @@ public class ModulithEventsSpikeIT {
 
         context = new SpringApplicationBuilder(ProbeConfiguration.class)
                 .web(WebApplicationType.NONE)
-                .properties(Map.of(
-                        "spring.datasource.url", postgres.getJdbcUrl(),
-                        "spring.datasource.username", postgres.getUsername(),
-                        "spring.datasource.password", postgres.getPassword(),
-                        "spring.modulith.events.jdbc.schema", "platform",
-                        "spring.modulith.events.jdbc.schema-initialization.enabled", "true",
-                        "spring.modulith.events.completion-mode", "update"))
-                .run();
+                .run(
+                        "--spring.datasource.url=" + postgres.getJdbcUrl(),
+                        "--spring.datasource.username=" + postgres.getUsername(),
+                        "--spring.datasource.password=" + postgres.getPassword(),
+                        "--spring.modulith.events.jdbc.schema=platform",
+                        "--spring.modulith.events.jdbc.schema-initialization.enabled=true",
+                        "--spring.modulith.events.completion-mode=update");
         jdbc = context.getBean(JdbcTemplate.class);
         transaction = new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
     }

@@ -10,8 +10,6 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import javax.sql.DataSource;
 import java.io.IOException;
-import java.net.URL;
-import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
@@ -94,20 +92,18 @@ final class SpikePostgres implements AutoCloseable {
         Files.copy(ROOT.resolve("schema").resolve(module).resolve(filename), destination.resolve(filename));
     }
 
-    void withFlyway(String module, Consumer<Flyway> action) throws IOException {
-        URL[] locations = {migrations.toUri().toURL()};
-        try (var loader = new URLClassLoader(locations, Flyway.class.getClassLoader())) {
-            action.accept(Flyway.configure(loader)
-                    .dataSource(ownerDataSource())
-                    .defaultSchema(module)
-                    .schemas(module)
-                    .locations("classpath:db/migration/" + module)
-                    .outOfOrder(false)
-                    .validateOnMigrate(true)
-                    .baselineOnMigrate(false)
-                    .cleanDisabled(true)
-                    .load());
-        }
+    void withFlyway(String module, Consumer<Flyway> action) {
+        var stagedMigrations = migrations.resolve("db/migration").resolve(module);
+        action.accept(Flyway.configure()
+                .dataSource(ownerDataSource())
+                .defaultSchema(module)
+                .schemas(module)
+                .locations("filesystem:" + stagedMigrations)
+                .outOfOrder(false)
+                .validateOnMigrate(true)
+                .baselineOnMigrate(false)
+                .cleanDisabled(true)
+                .load());
     }
 
     @Override
