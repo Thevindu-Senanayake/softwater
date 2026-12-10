@@ -733,7 +733,7 @@ Critical path inside billing: T0-SPIKE-A → BILL-02 → 03 → 04 → 06 → 08
 
 ### BILL-05 — `InstallmentSelector` (R9) (2 d)
 - **Prerequisites:** BILL-02 (= `specs/task-dag.csv`). Contracts `platform.api.installment.*`.
-- **Create:** `B/calc/InstallmentSelector.java` (`select(InstallmentSource, Flags) -> List<InstallmentLine>`), `B/calc/InstallmentPostingRules.java` (remark prefix per `InstallmentKind` table, pair builder Dr connection NORMAL / Cr connection LENDING, concession extra rule).
+- **Create:** `B/calc/InstallmentSelector.java` (`select(InstallmentSource, Flags) -> List<InstallmentLine>`), `B/calc/InstallmentPostingRules.java` (remark prefix per `InstallmentKind` table, pair builder Dr connection NORMAL / Cr connection LENDING, concession extra rule; package-private `Result calculate(BillingSnapshot)` with nested record `Result` of the six installment totals, the bill-adjustment delta, the posting pairs, `List<PostedInstallment> installments` and `Set<UUID> concessionIdsPosted`, which `BillCalculator` (BILL-06) folds into `Bill`, `BillResult.pairs` and `Effects`, G-98).
 - **Behaviour:** R9 verbatim incl. Q6 (`q6SelectorNoStatusCheck`) and Q5; the only selector in the code base.
 - **Acceptance:** `./gradlew test --tests '*InstallmentSelectorTest' --tests '*BillCalculatorPropertiesTest'` exits 0 (C31-C39, C33b, C38b, oracles E5, E6; property P3 with tries = 1000).
 - **Tests:** `InstallmentSelectorTest`, `BillCalculatorPropertiesTest.p3`.

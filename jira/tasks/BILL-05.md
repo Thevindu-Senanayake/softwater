@@ -43,7 +43,7 @@ subtasks:
 | Path | Create/modify | Purpose |
 |---|---|---|
 | `app/src/main/java/com/softwater/billing/calc/InstallmentSelector.java` | create | `select(InstallmentSource, Flags) -> List<InstallmentLine>` |
-| `app/src/main/java/com/softwater/billing/calc/InstallmentPostingRules.java` | create | remark prefix per `InstallmentKind`, pair builder, concession extra rule |
+| `app/src/main/java/com/softwater/billing/calc/InstallmentPostingRules.java` | create | remark prefix per `InstallmentKind`, pair builder, concession extra rule; package-private `Result calculate(BillingSnapshot)` (s4.3 card, G-98) |
 | `app/src/test/java/com/softwater/billing/calc/InstallmentSelectorTest.java` | create | C31-C39, C33b, C38b, E5, E6 |
 | `app/src/test/java/com/softwater/billing/calc/BillCalculatorPropertiesTest.java` | create | `p3` (jqwik, tries = 1000) |
 
