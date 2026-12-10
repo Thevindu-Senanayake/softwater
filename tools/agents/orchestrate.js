@@ -173,14 +173,16 @@ function note(id, text, level = 'info') {
   try { fs.mkdirSync(LOGS, { recursive: true }); fs.appendFileSync(path.join(LOGS, `${id}-events.log`), JSON.stringify({ _t: new Date().toISOString(), text, level }) + '\n'); }
   catch { /* the view is optional */ }
 }
-// opens tools/agents/view.js for a task in its own console window (Windows Terminal when it is the default terminal),
-// with no shell and no launcher file
+// opens tools/agents/view.js for a task in a new console window (Windows Terminal when it is the default terminal).
+// `start` is the only launch that creates a visible console: Node's `detached` gives the child no console at all.
+// The command line is constant except the validated task id, and runs from the repository root.
 function show(id) {
   if (!/^[A-Z][A-Z0-9-]*$/.test(id)) throw new Error(`not a task id: ${id}`);
-  const view = path.join(__dirname, 'view.js');
-  if (process.platform !== 'win32') { console.log(`run: node ${view} ${id}`); return; }
-  // no shell: a detached process gets its own console window on Windows, and view.js --window writes to it
-  spawn(process.execPath, [view, id, '--window'], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
+  const root = path.resolve(__dirname, '..', '..');
+  if (process.platform !== 'win32') { console.log(`run: node tools/agents/view.js ${id}`); return; }
+  // the first quoted argument of `start` is the window title; verbatim so Node does not escape the quotes
+  spawn('cmd.exe', ['/d', '/c', `start "${id}" node tools\\agents\\view.js ${id}`],
+    { cwd: root, detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true }).unref();
 }
 const result = proc => { try { return AGENTS[proc.agent].parse(fs.readFileSync(proc.log, 'utf8')); } catch { return { sid: null, last: '' }; } };
 
