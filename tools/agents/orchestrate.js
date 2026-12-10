@@ -373,10 +373,20 @@ async function watch() {
   if (BUILDER === REVIEWER) { console.error('builder and reviewer must be different agents'); process.exit(2); }
   log(`watching: builder ${BUILDER}, reviewer ${REVIEWER}, max ${max}, poll ${poll / 1000}s`);
   try {
+    // network blips (Jira or GitHub unreachable for a moment) are retried on the next poll; state is saved after every
+    // step, so a step cut short is simply run again. Only MAX_NET_RETRIES failures in a row wake the maintainer.
+    const MAX_NET_RETRIES = 5;
+    const transient = m => /fetch failed|ETIMEDOUT|ECONNRESET|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|socket hang up|HTTP 5\d\d|\b50[234]\b/i.test(m);
+    let netFailures = 0;
     for (;;) {
       const s = load();
       let ev = null;
-      try { ev = await step(s, max); } catch (e) { ev = wake('error', null, { message: e.message.slice(0, 2000) }); }
+      try { ev = await step(s, max); netFailures = 0; }
+      catch (e) {
+        const m = String(e.message || e);
+        if (transient(m) && ++netFailures <= MAX_NET_RETRIES) log(`network error (${netFailures}/${MAX_NET_RETRIES}), retrying next poll: ${m.slice(0, 200)}`);
+        else ev = wake('error', null, { message: m.slice(0, 2000) });
+      }
       save(s);
       if (ev) { console.log('EVENT ' + JSON.stringify(ev)); return; }
       if (args.includes('--once')) { log('one step done, nothing needs the maintainer'); return; }

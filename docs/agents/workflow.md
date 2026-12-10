@@ -122,6 +122,9 @@ It stops and prints `EVENT {...}` only when a person is needed:
 | `ready-to-merge` | reviewer approved and checks are green: rebase-merge the pull request |
 | `ci-failed`, `review-stuck`, `no-pull-request`, `review-unreadable`, `conflict`, `error` | read the log it names and decide |
 
+A short network failure (Jira or GitHub unreachable, such as `fetch failed`) is retried on the next poll; `error` is
+raised only after five failures in a row.
+
 A pull request that conflicts with `main` is never reported ready: the builder is resumed to rebase it, before the
 review and again if `main` moves after the approval. Rebasing changes the head, so the reviewer runs again.
 
