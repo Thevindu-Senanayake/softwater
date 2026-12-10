@@ -43,10 +43,10 @@ subtasks:
 
 | Path | Create/modify | Purpose |
 |---|---|---|
-| `app/src/main/java/com/softwater/billing/bill/Bill.java` | create | columns of `billing.bill`; `dueAmount()`, `balanceAmountAt()`, `totalLendingAmount()`, `totalPenalty()` |
+| `app/src/main/java/com/softwater/billing/calc/Bill.java` | modify | created by BILL-02 with the columns of `billing.bill` (G-94); add `dueAmount()`, `balanceAmountAt()`, `totalLendingAmount()`, `totalPenalty()` |
 | `app/src/main/java/com/softwater/billing/calc/BillCalculator.java` | create | `BillResult calculate(BillingSnapshot)` |
 | `app/src/test/java/com/softwater/billing/calc/BillCalculatorTest.java` | create | C23-C30, C30b, C40-C45, E1, E7, E8 |
-| `app/src/test/java/com/softwater/billing/bill/BillTest.java` | create | R10 formulas |
+| `app/src/test/java/com/softwater/billing/calc/BillTest.java` | create | R10 formulas |
 | `app/src/test/java/com/softwater/billing/calc/BillCalculatorPropertiesTest.java` | modify | P1, P2, P4 |
 
 ## Behaviour
