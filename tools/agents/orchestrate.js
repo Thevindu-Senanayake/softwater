@@ -205,6 +205,9 @@ Follow AGENTS.md section 10 in the v2 repository root. You did not write this co
 - Brief: jira/tasks/${t.id}.md. Compare the diff \`git diff origin/main...HEAD\` with the brief, not with the author's text.
 - Run every command in the brief's "Acceptance criteria" and the checks of AGENTS.md section 8.
 - Do not commit, push, comment on GitHub or change Jira; the orchestrator posts your verdict.
+- This is a single non-interactive run: nothing resumes you after your reply ends. Run every command in the foreground
+  and wait for it, however long Gradle takes; never start a background task or say you will continue later. Run
+  \`./gradlew --stop\` before your verdict so the review worktree can be removed.
 
 End your reply with exactly one verdict line, then the problems if any:
 REVIEW: APPROVE
