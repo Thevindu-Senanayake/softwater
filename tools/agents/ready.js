@@ -113,6 +113,12 @@ Jira change; do not touch Jira. Nobody reads your messages while you work: decid
    line \`STOP-AND-ASK ${t.id}\` (Question, Source, Default I would use, State). The orchestrator posts it in Jira and
    resumes you with the answer.
 6. If you are resumed with failing checks or review comments, fix them on the same branch, push, and end with \`DONE\` again.
+7. Environment. Your sandbox blocks writes outside the worktree (Gradle's caches, the system temp folder), so run Gradle,
+   \`bash contracts/compile.sh\` and Docker commands outside the sandbox (escalated) from the start; never change build
+   files, Gradle settings or the temp folder to work around it. If a JDK is not found, set \`JAVA_HOME\` to the Temurin 21
+   under the user's \`.gradle/jdks\` for that command. A precondition "task X DONE" is met when X's work is on \`main\`;
+   the Jira export in the repository can be stale. Never restart Docker Desktop or WSL; if Docker stops answering, stop
+   with STOP-AND-ASK. Run \`./gradlew --stop\` before you end every reply.
 `;
 
 function prompt(t, st, by, { orchestrated = false } = {}) {
