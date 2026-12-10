@@ -174,13 +174,13 @@ function note(id, text, level = 'info') {
   catch { /* the view is optional */ }
 }
 // opens tools/agents/view.js for a task in its own console window (Windows Terminal when it is the default terminal),
-// through a small launcher file so no quoted path reaches wt.exe
+// with no shell and no launcher file
 function show(id) {
-  fs.mkdirSync(OUT, { recursive: true });
-  if (process.platform !== 'win32') { console.log(`run: node ${path.join(__dirname, 'view.js')} ${id}`); return; }
-  const launcher = path.join(OUT, `show-${id}.cmd`);
-  fs.writeFileSync(launcher, `@echo off\r\ntitle ${id}\r\n"${process.execPath}" "${path.join(__dirname, 'view.js')}" ${id}\r\n`);
-  spawn('cmd.exe', ['/d', '/c', launcher], { detached: true, stdio: 'ignore' }).unref();
+  if (!/^[A-Z][A-Z0-9-]*$/.test(id)) throw new Error(`not a task id: ${id}`);
+  const view = path.join(__dirname, 'view.js');
+  if (process.platform !== 'win32') { console.log(`run: node ${view} ${id}`); return; }
+  // no shell: a detached process gets its own console window on Windows, and view.js --window writes to it
+  spawn(process.execPath, [view, id, '--window'], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
 }
 const result = proc => { try { return AGENTS[proc.agent].parse(fs.readFileSync(proc.log, 'utf8')); } catch { return { sid: null, last: '' }; } };
 
