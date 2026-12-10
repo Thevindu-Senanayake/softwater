@@ -21,7 +21,7 @@ final class JpaSpikeEntities {
     private JpaSpikeEntities() {}
 
     @Entity
-    @Table(schema = "identity", name = "role")
+    @Table(schema = "migration", name = "run")
     static class UuidSample {
         @Id
         UUID id;
@@ -31,18 +31,7 @@ final class JpaSpikeEntities {
     @Table(schema = "identity", name = "package")
     static class MoneySample {
         @Id
-        @GeneratedValue(strategy = GenerationType.IDENTITY)
         Integer id;
-
-        String name = "Spike package";
-        String color = "#000000";
-        String type = "PREPAID";
-
-        @Column(name = "min_number_of_users")
-        int minNumberOfUsers = 1;
-
-        @Column(name = "max_number_of_users")
-        int maxNumberOfUsers = 2;
 
         @Convert(converter = MoneyConverter.class)
         @Column(precision = 20, scale = 2)

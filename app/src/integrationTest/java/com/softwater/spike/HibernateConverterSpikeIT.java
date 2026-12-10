@@ -34,18 +34,23 @@ class HibernateConverterSpikeIT {
                                 JpaSpikeEntities.BigintIdentitySample.class.getName(),
                                 JpaSpikeEntities.JsonbSample.class.getName());
 
-                var price = Money.of("12.50");
-                var sample = new JpaSpikeEntities.MoneySample();
-                sample.rental = price;
-                factory.inTransaction(session -> session.persist(sample));
-                assertThat(sample.id).isNotNull();
+                var jdbc = JdbcClient.create(dataSource);
+                // Seed the required package columns without expanding the test-only JPA mapping.
+                var packageId = jdbc.sql("""
+                        insert into identity.package (name, color, type, min_number_of_users, max_number_of_users, rental)
+                        values ('Spike package', '#000000', 'PREPAID', 1, 2, 0.00)
+                        returning id
+                        """).query(Integer.class).single();
 
-                var stored = JdbcClient.create(dataSource)
-                        .sql("select rental from identity.package where id = :id")
-                        .param("id", sample.id).query(BigDecimal.class).single();
+                var price = Money.of("12.50");
+                factory.inTransaction(session ->
+                        session.find(JpaSpikeEntities.MoneySample.class, packageId).rental = price);
+
+                var stored = jdbc.sql("select rental from identity.package where id = :id")
+                        .param("id", packageId).query(BigDecimal.class).single();
                 assertThat(stored).isEqualTo(new BigDecimal("12.50"));
                 var reloaded = factory.fromTransaction(session ->
-                        session.find(JpaSpikeEntities.MoneySample.class, sample.id).rental);
+                        session.find(JpaSpikeEntities.MoneySample.class, packageId).rental);
                 assertThat(reloaded).isEqualTo(price);
             });
         }
