@@ -4,6 +4,8 @@ plugins {
     jacoco
     alias(libs.plugins.spring.boot)
     alias(libs.plugins.dependency.management)
+    alias(libs.plugins.pitest)
+    alias(libs.plugins.test.retry)
 }
 
 repositories {
@@ -96,4 +98,28 @@ tasks.test {
 // PI-01 adds the application entry point and enables the executable archive.
 tasks.bootJar {
     enabled = false
+}
+
+apply(from = "testing-layers.gradle.kts")
+
+pitest {
+    pitestVersion.set(libs.versions.pitest.asProvider())
+    junit5PluginVersion.set(libs.versions.pitest.junit5)
+    // Use the Boot-managed launcher on both test classpaths.
+    addJUnitPlatformLauncher.set(false)
+    mainSourceSets.set(setOf(sourceSets["mutationSpike"]))
+    testSourceSets.set(setOf(sourceSets["mutationSpike"]))
+    targetClasses.set(setOf("com.softwater.spike.MutationSpikeSample"))
+    targetTests.set(setOf("com.softwater.spike.MutationSpikeSampleTest"))
+    mutationThreshold.set(1)
+    timestampedReports.set(false)
+    outputFormats.set(setOf("HTML", "XML"))
+}
+
+tasks.test {
+    retry {
+        maxRetries.set(1)
+        failOnPassedAfterRetry.set(false)
+        filter { includeClasses.add("com.softwater.spike.TestRetrySpikeTest") }
+    }
 }
