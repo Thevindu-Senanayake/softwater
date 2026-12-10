@@ -5,13 +5,11 @@
 //   node tools/agents/view.js <ID>            follow the task live (Ctrl+C to stop)
 //   node tools/agents/view.js <ID> --once     print what is there and exit
 //   --out <dir>                                read another orchestrator output folder
-//   --window                                   write to this process's own console (CONOUT$); used by
-//                                              `node tools/agents/orchestrate.js show <ID>|--all`, which starts the
-//                                              view detached so Windows gives it its own console window
+//
+// Opened in its own terminal window by `node tools/agents/orchestrate.js show <ID>|--all`.
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const tty = require('tty');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const argv = process.argv.slice(2);
@@ -20,14 +18,9 @@ const OUT = optIdx >= 0 ? path.resolve(argv[optIdx + 1]) : path.join(ROOT, 'tool
 const LOGS = path.join(OUT, 'logs');
 const id = argv[0];
 const once = process.argv.includes('--once');
-if (!/^[A-Z][A-Z0-9-]*$/.test(id || '')) { console.error('usage: view.js <ID> [--once] [--window]'); process.exit(2); }
+if (!/^[A-Z][A-Z0-9-]*$/.test(id || '')) { console.error('usage: view.js <ID> [--once]'); process.exit(2); }
 
-// started detached by `show`, stdout goes nowhere: write to the console Windows created for this process instead
-let term = process.stdout;
-if (argv.includes('--window')) {
-  try { term = new tty.WriteStream(fs.openSync(process.platform === 'win32' ? '\\\\.\\CONOUT$' : '/dev/tty', 'w')); }
-  catch { /* no console: keep stdout */ }
-}
+const term = process.stdout;
 const width = () => Math.max(60, Math.min(term.columns || 110, 130));
 const color = term.isTTY || once ? (n, s) => `\x1b[${n}m${s}\x1b[0m` : (n, s) => s;
 const dim = s => color(90, s), bold = s => color(1, s), cyan = s => color(36, s), green = s => color(32, s);

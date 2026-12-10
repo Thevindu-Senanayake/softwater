@@ -120,7 +120,10 @@ It stops and prints `EVENT {...}` only when a person is needed:
 |---|---|
 | `blocked` | answer the STOP-AND-ASK: `node tools/agents/orchestrate.js answer <ID> --file answer.md` (posts in Jira, resumes the builder) |
 | `ready-to-merge` | reviewer approved and checks are green: rebase-merge the pull request |
-| `ci-failed`, `review-stuck`, `no-pull-request`, `review-unreadable`, `error` | read the log it names and decide |
+| `ci-failed`, `review-stuck`, `no-pull-request`, `review-unreadable`, `conflict`, `error` | read the log it names and decide |
+
+A pull request that conflicts with `main` is never reported ready: the builder is resumed to rebase it, before the
+review and again if `main` moves after the approval. Rebasing changes the head, so the reviewer runs again.
 
 Then start `watch` again. In this project Claude Code in the desktop app plays the maintainer side: it runs `watch` in the
 background, answers brief gaps with one clear answer (maintenance pull request plus the Jira answer), and brings you
@@ -139,8 +142,8 @@ node tools/agents/orchestrate.js show <ID>      one task
 node tools/agents/orchestrate.js show --all     every task the orchestrator tracks
 ```
 
-Each starts `tools/agents/view.js <ID> --window` as a detached process (no shell), which Windows gives its own console
-window (Windows Terminal when it is the default terminal). The view follows
+Each opens a new console window (a Windows Terminal tab when it is the default terminal) with `start`, running
+`tools/agents/view.js <ID>` from the repository root, so `node` must be on `PATH`. The view follows
 the task live: every builder and reviewer run under its own header, what the agent says, each command on one line
 (output only for failed commands), files edited (long runs grouped), and the orchestrator's status lines such as
 `pull request #11 open` or `approved · ready for the maintainer to merge`. `watch` opens the view of each builder it

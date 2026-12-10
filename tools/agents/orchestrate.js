@@ -24,6 +24,8 @@
 //     ci-failed); green checks start the reviewer agent (always a different agent from the builder) in a review
 //     worktree; its verdict is posted on the pull request; REVIEW: CHANGES goes back to the builder (three rounds, then
 //     EVENT review-stuck); REVIEW: APPROVE wakes the maintainer to merge (EVENT ready-to-merge);
+//     a pull request that conflicts with main goes back to the builder to rebase, before the review and again if main
+//     moves after the approval (EVENT conflict when the builder cannot be resumed);
 //   - when the pull request is merged: Jira Done, agent-* labels removed, worktrees removed, next ready tasks started.
 // It never merges, never edits briefs or specs, and never answers a STOP-AND-ASK.
 //
@@ -173,14 +175,16 @@ function note(id, text, level = 'info') {
   try { fs.mkdirSync(LOGS, { recursive: true }); fs.appendFileSync(path.join(LOGS, `${id}-events.log`), JSON.stringify({ _t: new Date().toISOString(), text, level }) + '\n'); }
   catch { /* the view is optional */ }
 }
-// opens tools/agents/view.js for a task in its own console window (Windows Terminal when it is the default terminal),
-// with no shell and no launcher file
+// opens tools/agents/view.js for a task in a new console window (Windows Terminal when it is the default terminal).
+// `start` is the only launch that creates a visible console: Node's `detached` gives the child no console at all.
+// The command line is constant except the validated task id, and runs from the repository root.
 function show(id) {
   if (!/^[A-Z][A-Z0-9-]*$/.test(id)) throw new Error(`not a task id: ${id}`);
-  const view = path.join(__dirname, 'view.js');
-  if (process.platform !== 'win32') { console.log(`run: node ${view} ${id}`); return; }
-  // no shell: a detached process gets its own console window on Windows, and view.js --window writes to it
-  spawn(process.execPath, [view, id, '--window'], { detached: true, stdio: 'ignore', windowsHide: false }).unref();
+  const root = path.resolve(__dirname, '..', '..');
+  if (process.platform !== 'win32') { console.log(`run: node tools/agents/view.js ${id}`); return; }
+  // the first quoted argument of `start` is the window title; verbatim so Node does not escape the quotes
+  spawn('cmd.exe', ['/d', '/c', `start "${id}" node tools\\agents\\view.js ${id}`],
+    { cwd: root, detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true }).unref();
 }
 const result = proc => { try { return AGENTS[proc.agent].parse(fs.readFileSync(proc.log, 'utf8')); } catch { return { sid: null, last: '' }; } };
 
@@ -209,7 +213,7 @@ REVIEW: CHANGES
 
 // ---------- GitHub ----------
 function prs() {
-  const j = JSON.parse(gh('pr', 'list', '-R', REPO, '--state', 'all', '--limit', '50', '--json', 'number,url,title,headRefName,headRefOid,state,isDraft,statusCheckRollup'));
+  const j = JSON.parse(gh('pr', 'list', '-R', REPO, '--state', 'all', '--limit', '50', '--json', 'number,url,title,headRefName,headRefOid,state,isDraft,mergeable,statusCheckRollup'));
   const out = {};
   for (const p of j) {
     const m = p.headRefName.match(/^task\/([A-Z][A-Z0-9-]*)$/);
@@ -217,7 +221,7 @@ function prs() {
     const checks = (p.statusCheckRollup || []).map(c => ({ name: c.name || c.context, state: (c.conclusion || c.state || c.status || '').toUpperCase() }));
     const pending = checks.some(c => ['', 'PENDING', 'QUEUED', 'IN_PROGRESS', 'EXPECTED'].includes(c.state));
     const failed = checks.filter(c => ['FAILURE', 'ERROR', 'CANCELLED', 'TIMED_OUT', 'ACTION_REQUIRED'].includes(c.state)).map(c => c.name);
-    out[m[1]] = { number: p.number, url: p.url, sha: p.headRefOid, state: p.state, draft: p.isDraft, checks: checks.length && !pending ? (failed.length ? 'failed' : 'green') : 'pending', failed };
+    out[m[1]] = { number: p.number, url: p.url, sha: p.headRefOid, state: p.state, draft: p.isDraft, mergeable: p.mergeable || 'UNKNOWN', checks: checks.length && !pending ? (failed.length ? 'failed' : 'green') : 'pending', failed };
   }
   return out;
 }
@@ -251,6 +255,8 @@ async function launch(s, id, jt) {
   if (!args.includes('--no-show')) show(id);
 }
 
+// a pull request that conflicts with main cannot be merged (and GitHub runs no pull_request checks on it)
+const rebaseMessage = (t, p) => `${p.url} conflicts with main, so it cannot be merged. Rebase task/${t.id} onto origin/main and resolve the conflicts: for rows other tasks appended to a shared document such as docs/boot4-spike.md, keep both sides in order. Re-run this task's acceptance commands, push with --force-with-lease (commits stay signed, no trailers), run ./gradlew --stop, and end your reply with DONE.`;
 function resumeBuilder(t, message, why) {
   const sid = t.sid || (t.proc && result(t.proc).sid);
   if (!sid || t.builder === 'external') return false;
@@ -310,6 +316,11 @@ async function step(s, max) {
         t.phase = 'stuck'; note(t.id, `checks still failing (${p.failed.join(', ')}) · needs the maintainer`, 'warn'); return wake('ci-failed', t, { pr: p.url, failed: p.failed });
       }
       if (t.reviewedSha === p.sha) continue;
+      if (p.mergeable === 'UNKNOWN') continue;   // GitHub is still computing it
+      if (p.mergeable === 'CONFLICTING') {
+        if (resumeBuilder(t, rebaseMessage(t, p), 'conflicts with main')) { t.inReview = false; await toStatus(t.key, 'In Progress'); continue; }
+        t.phase = 'stuck'; note(t.id, `pull request #${p.number} conflicts with main · needs the maintainer`, 'warn'); return wake('conflict', t, { pr: p.url });
+      }
       const dir = reviewWorktree(t.id, p.sha);
       t.review = run(t.reviewer, dir, reviewerPrompt(t, p, dir), `${t.id}-review-${t.reviewRounds + 1}.log`);
       t.reviewedSha = p.sha; t.phase = 'reviewing';
@@ -335,6 +346,10 @@ async function step(s, max) {
     }
 
     if (t.phase === 'ready' && p && p.state === 'OPEN' && p.sha !== t.reviewedSha) t.phase = 'pr';   // new commits: review again
+    if (t.phase === 'ready' && p && p.state === 'OPEN' && p.mergeable === 'CONFLICTING') {            // main moved after the approval
+      if (resumeBuilder(t, rebaseMessage(t, p), 'conflicts with main after approval')) { t.inReview = false; await toStatus(t.key, 'In Progress'); continue; }
+      t.phase = 'stuck'; note(t.id, `pull request #${p.number} conflicts with main · needs the maintainer`, 'warn'); return wake('conflict', t, { pr: p.url });
+    }
   }
 
   // fill free builder slots
