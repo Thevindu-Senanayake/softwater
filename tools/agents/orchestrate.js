@@ -9,6 +9,11 @@
 //   node tools/agents/orchestrate.js answer <ID> --file <answer.md> answer a STOP-AND-ASK: Jira comment, label back to
 //                                                                   agent-claimed, resume the builder with the answer
 //   node tools/agents/orchestrate.js check                          show the agent commands and whether they run
+//   node tools/agents/orchestrate.js show <ID> | --all              open a live session view (tools/agents/view.js) of
+//                                                                   one task, or of every tracked task, in its own window
+//
+// watch opens a view for each builder it launches (--no-show to turn that off). Agents run hidden under
+// tools/agents/stamp.js, which timestamps every log line; status lines go to logs/<ID>-events.log.
 //
 // What it does by itself (every --poll seconds):
 //   - fills up to --max builder slots with ready tasks (ready.js rules): worktree, Jira In Progress + agent-claimed,
@@ -109,19 +114,25 @@ const AGENTS = {
     },
   },
   claude: {
-    start: () => ['claude', ['-p', '--output-format', 'json', '--permission-mode', 'acceptEdits', '--allowedTools', 'Bash', 'Read', 'Edit', 'Write', 'Glob', 'Grep']],
-    resume: sid => ['claude', ['-p', '--output-format', 'json', '--permission-mode', 'acceptEdits', '--resume', sid, '--allowedTools', 'Bash', 'Read', 'Edit', 'Write', 'Glob', 'Grep']],
+    // stream-json writes every step as it happens (view.js renders it); the last "result" line has the reply
+    start: () => ['claude', ['-p', '--output-format', 'stream-json', '--verbose', '--permission-mode', 'acceptEdits', '--allowedTools', 'Bash', 'Read', 'Edit', 'Write', 'Glob', 'Grep']],
+    resume: sid => ['claude', ['-p', '--output-format', 'stream-json', '--verbose', '--permission-mode', 'acceptEdits', '--resume', sid, '--allowedTools', 'Bash', 'Read', 'Edit', 'Write', 'Glob', 'Grep']],
     parse(text) {
-      const line = text.trim().split(/\r?\n/).reverse().find(l => l.startsWith('{')) || '{}';
-      let j = {}; try { j = JSON.parse(line); } catch { /* still running or crashed */ }
-      return { sid: j.session_id || null, last: j.result || '' };
+      let sid = null, last = '';
+      for (const line of text.split(/\r?\n/)) {
+        let e; try { e = JSON.parse(line); } catch { continue; }
+        if (e.session_id) sid = e.session_id;
+        if (e.type === 'result') last = e.result || last;
+      }
+      return { sid, last };
     },
   },
 };
 
 // Windows: a child started through cmd.exe (shell: true) loses its redirected output, so agents start without a shell.
-// claude is an .exe; the Codex CLI is an npm package, started as node <global npm root>/@openai/codex/bin/codex.js.
-const RESOLVED = {};
+// claude is an .exe. The Codex CLI is an npm package whose launcher (bin/codex.js) starts the native codex.exe in a
+// visible console; the orchestrator starts codex.exe itself, hidden, with the two variables the launcher sets.
+const RESOLVED = {}, AGENT_ENV = {};
 function resolve(cmd) {
   if (RESOLVED[cmd]) return RESOLVED[cmd];
   let r = [cmd, []];
@@ -133,8 +144,11 @@ function resolve(cmd) {
     else {
       let root = '';
       try { root = execFileSync('cmd', ['/d', '/c', 'npm root -g'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* no npm */ }
-      const js = path.join(root, '@openai', 'codex', 'bin', 'codex.js');
-      if (cmd === 'codex' && root && fs.existsSync(js)) r = [process.execPath, [js]];
+      const pkg = path.join(root, '@openai', 'codex');
+      const exe = path.join(pkg, 'node_modules', '@openai', 'codex-win32-x64', 'vendor', 'x86_64-pc-windows-msvc', 'bin', 'codex.exe');
+      const js = path.join(pkg, 'bin', 'codex.js');
+      if (cmd === 'codex' && root && fs.existsSync(exe)) { r = [exe, []]; AGENT_ENV.codex = { CODEX_MANAGED_BY_NPM: '1', CODEX_MANAGED_PACKAGE_ROOT: pkg }; }
+      else if (cmd === 'codex' && root && fs.existsSync(js)) r = [process.execPath, [js]];
     }
   }
   return (RESOLVED[cmd] = r);
@@ -146,11 +160,27 @@ function run(agent, cwd, input, logName, sid) {
   const fd = fs.openSync(file, 'w');
   const [name, a] = sid ? AGENTS[agent].resume(sid) : AGENTS[agent].start();
   const [cmd, pre] = resolve(name);
-  const child = spawn(cmd, [...pre, ...a], { cwd, detached: true, stdio: ['pipe', fd, fd], windowsHide: true });
+  const env = { ...process.env, ...(AGENT_ENV[name] || {}) };
+  const child = spawn(process.execPath, [STAMP, cmd, ...pre, ...a], { cwd, env, detached: true, stdio: ['pipe', fd, fd], windowsHide: true });
   child.stdin.end(input);
   child.unref();
   fs.closeSync(fd);
   return { pid: child.pid, log: file, agent };
+}
+const STAMP = path.join(__dirname, 'stamp.js');
+// status lines for the session view: logs/<ID>-events.log, one JSON object per line
+function note(id, text, level = 'info') {
+  try { fs.mkdirSync(LOGS, { recursive: true }); fs.appendFileSync(path.join(LOGS, `${id}-events.log`), JSON.stringify({ _t: new Date().toISOString(), text, level }) + '\n'); }
+  catch { /* the view is optional */ }
+}
+// opens tools/agents/view.js for a task in its own console window (Windows Terminal when it is the default terminal),
+// through a small launcher file so no quoted path reaches wt.exe
+function show(id) {
+  fs.mkdirSync(OUT, { recursive: true });
+  if (process.platform !== 'win32') { console.log(`run: node ${path.join(__dirname, 'view.js')} ${id}`); return; }
+  const launcher = path.join(OUT, `show-${id}.cmd`);
+  fs.writeFileSync(launcher, `@echo off\r\ntitle ${id}\r\n"${process.execPath}" "${path.join(__dirname, 'view.js')}" ${id}\r\n`);
+  spawn('cmd.exe', ['/d', '/c', launcher], { detached: true, stdio: 'ignore' }).unref();
 }
 const result = proc => { try { return AGENTS[proc.agent].parse(fs.readFileSync(proc.log, 'utf8')); } catch { return { sid: null, last: '' }; } };
 
@@ -216,7 +246,9 @@ async function launch(s, id, jt) {
   await labels(t.key, ['agent-claimed'], ['agent-blocked']);
   await comment(t.key, `Claimed by ${BUILDER} (orchestrator) on branch task/${id}`);
   t.proc = run(BUILDER, t.worktree, builderPrompt(id), `${id}-build-1.log`);
+  note(id, `${BUILDER} builder started on task/${id} · Jira In Progress`);
   log(`launched ${id} (${t.key}) with ${BUILDER}: ${wt}`);
+  if (!args.includes('--no-show')) show(id);
 }
 
 function resumeBuilder(t, message, why) {
@@ -226,6 +258,7 @@ function resumeBuilder(t, message, why) {
   const n = (t.runs || 1) + 1; t.runs = n;
   t.proc = run(t.builder, t.worktree, message, `${t.id}-build-${n}.log`, sid);
   t.phase = 'building';
+  note(t.id, `${why}: builder resumed (run ${n})`);
   log(`resumed ${t.id} builder (${why})`);
   return true;
 }
@@ -250,6 +283,7 @@ async function step(s, max) {
       removeWorktrees(t.id);
       try { git(ROOT, 'branch', '-D', `task/${t.id}`); } catch { /* no local branch */ }
       t.phase = 'done';
+      note(t.id, `pull request #${p.number} merged · Jira Done`);
       log(`${t.id} merged: Done`);
       continue;
     }
@@ -261,23 +295,25 @@ async function step(s, max) {
         await comment(t.key, ask[0].trim());
         await labels(t.key, ['agent-blocked'], ['agent-claimed']);
         t.phase = 'blocked';
+        note(t.id, 'STOP-AND-ASK posted to Jira · waiting for an answer', 'wait');
         return wake('blocked', t, { question: ask[0].trim(), log: t.proc.log });
       }
       if (p && p.state === 'OPEN') t.phase = 'pr';
-      else { t.phase = 'stalled'; return wake('no-pull-request', t, { last: r.last.slice(-1500), log: t.proc.log }); }
+      else { t.phase = 'stalled'; note(t.id, 'builder ended without a pull request · needs the maintainer', 'warn'); return wake('no-pull-request', t, { last: r.last.slice(-1500), log: t.proc.log }); }
     }
 
     if (t.phase === 'pr' && p && p.state === 'OPEN' && !p.draft) {
-      if (!t.inReview) { await toStatus(t.key, 'In Review'); await comment(t.key, `Pull request: ${p.url}`); t.inReview = true; }
+      if (!t.inReview) { await toStatus(t.key, 'In Review'); await comment(t.key, `Pull request: ${p.url}`); t.inReview = true; note(t.id, `pull request #${p.number} open · Jira In Review · waiting for checks`); }
       if (p.checks === 'pending') continue;
       if (p.checks === 'failed') {
         if (t.ciRounds < MAX_CI_ROUNDS && resumeBuilder(t, `The checks of ${p.url} failed: ${p.failed.join(', ')}. Read the failing logs with gh, fix them on task/${t.id} following AGENTS.md (signed commits, no trailers), push, and end your reply with DONE.`, 'CI failed')) { t.ciRounds++; t.inReview = false; await toStatus(t.key, 'In Progress'); continue; }
-        t.phase = 'stuck'; return wake('ci-failed', t, { pr: p.url, failed: p.failed });
+        t.phase = 'stuck'; note(t.id, `checks still failing (${p.failed.join(', ')}) · needs the maintainer`, 'warn'); return wake('ci-failed', t, { pr: p.url, failed: p.failed });
       }
       if (t.reviewedSha === p.sha) continue;
       const dir = reviewWorktree(t.id, p.sha);
       t.review = run(t.reviewer, dir, reviewerPrompt(t, p, dir), `${t.id}-review-${t.reviewRounds + 1}.log`);
       t.reviewedSha = p.sha; t.phase = 'reviewing';
+      note(t.id, `checks green · ${t.reviewer} review started at ${p.sha.slice(0, 10)}`);
       log(`review of ${t.id} started with ${t.reviewer} at ${p.sha.slice(0, 10)}`);
       continue;
     }
@@ -285,16 +321,17 @@ async function step(s, max) {
     if (t.phase === 'reviewing' && !alive(t.review && t.review.pid)) {
       const r = result(t.review);
       const v = r.last.match(/^REVIEW: (APPROVE|CHANGES)[\s\S]*/m);
-      if (!v) { t.phase = 'stuck'; return wake('review-unreadable', t, { pr: p && p.url, log: t.review.log }); }
+      if (!v) { t.phase = 'stuck'; note(t.id, 'review ended without a verdict · needs the maintainer', 'warn'); return wake('review-unreadable', t, { pr: p && p.url, log: t.review.log }); }
       const body = path.join(LOGS, `${t.id}-review-${t.reviewRounds + 1}.md`);
       fs.writeFileSync(body, `${v[0].replace(/^REVIEW: (\w+)/, `REVIEW: $1 ${t.reviewer}`)}\n\n(posted by the orchestrator)`);
       gh('pr', 'comment', String(p.number), '-R', REPO, '--body-file', body);
       t.reviewRounds++;
-      if (v[1] === 'APPROVE') { t.phase = 'ready'; return wake('ready-to-merge', t, { pr: p.url }); }
+      note(t.id, `review verdict ${v[1]} posted on pull request #${p.number}`);
+      if (v[1] === 'APPROVE') { t.phase = 'ready'; note(t.id, 'approved · ready for the maintainer to merge (Rebase and merge)', 'wait'); return wake('ready-to-merge', t, { pr: p.url }); }
       if (t.reviewRounds < MAX_REVIEW_ROUNDS && resumeBuilder(t, `The reviewer requested changes on ${p.url}:\n\n${v[0]}\n\nFix each point on task/${t.id} following AGENTS.md, push, and end your reply with DONE.`, 'review changes')) {
         await toStatus(t.key, 'In Progress'); t.inReview = false; continue;
       }
-      t.phase = 'stuck'; return wake('review-stuck', t, { pr: p.url, review: v[0] });
+      t.phase = 'stuck'; note(t.id, `review asked for changes ${MAX_REVIEW_ROUNDS} times · needs the maintainer`, 'warn'); return wake('review-stuck', t, { pr: p.url, review: v[0] });
     }
 
     if (t.phase === 'ready' && p && p.state === 'OPEN' && p.sha !== t.reviewedSha) t.phase = 'pr';   // new commits: review again
@@ -356,6 +393,13 @@ async function main() {
     if (!resumeBuilder(t, `Answer to your STOP-AND-ASK from the maintainer:\n\n${text}\n\nContinue the task from the committed state following AGENTS.md.`, 'answer')) t.phase = 'pr';
     save(s); return;
   }
+  if (cmd === 'show') {
+    const s = load();
+    const ids = args.includes('--all') ? Object.values(s.tasks).filter(t => t.phase !== 'done').map(t => t.id) : [args[1]];
+    if (!ids.length || !ids[0]) throw new Error('usage: show <ID> | --all');
+    for (const id of ids) { show(id); console.log(`opened the session view of ${id}`); }
+    return;
+  }
   if (cmd === 'check') {
     for (const [name, a] of Object.entries(AGENTS)) {
       const [c, pre] = resolve(a.start()[0]);
@@ -366,7 +410,7 @@ async function main() {
     console.log(`Jira credentials: ${userEnv('JIRA_EMAIL') && userEnv('JIRA_API_TOKEN') ? 'present' : 'MISSING'}`);
     return;
   }
-  console.error('usage: orchestrate.js watch|status|launch <ID>|answer <ID> --file F|check'); process.exit(2);
+  console.error('usage: orchestrate.js watch|status|launch <ID>|answer <ID> --file F|show <ID>|--all|check'); process.exit(2);
 }
 
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
