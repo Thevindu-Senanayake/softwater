@@ -66,8 +66,8 @@ pick one silently.
 - Never add the labels `spec-change` or `maintenance` yourself; only the maintainer does. `maintenance` marks the
   maintainer's own upkeep pull requests (docs, tools, workflow) that are not a task.
 - Never edit a task brief or a spec to make your work pass. If a brief is wrong, STOP-AND-ASK.
-- Shared files have one owner each. For example, `.github/workflows/ci.yml` and `.gitignore` are created by PI-01 and
-  extended only by the tasks whose briefs list them (`ci.yml`: PI-02, PI-08, TM-00, TM-01, TM-09, TM-10, TM-12, TM-13,
+- Shared files have one owner each. For example, `.github/workflows/ci.yml` is created by PI-01 and `.gitignore` is
+  owned by PI-01 (it already exists, G-91); both are extended only by the tasks whose briefs list them (`ci.yml`: PI-02, PI-08, TM-00, TM-01, TM-09, TM-10, TM-12, TM-13,
   TM-14).
 - Secrets: never open, print, copy or commit the value of any `.env*` file, key or token, in either repository.
   Credential rotation is human gate HG-8.
