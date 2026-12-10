@@ -139,7 +139,8 @@ node tools/agents/orchestrate.js show <ID>      one task
 node tools/agents/orchestrate.js show --all     every task the orchestrator tracks
 ```
 
-Each opens a window (Windows Terminal when it is the default terminal) running `tools/agents/view.js <ID>`, which follows
+Each starts `tools/agents/view.js <ID> --window` as a detached process (no shell), which Windows gives its own console
+window (Windows Terminal when it is the default terminal). The view follows
 the task live: every builder and reviewer run under its own header, what the agent says, each command on one line
 (output only for failed commands), files edited (long runs grouped), and the orchestrator's status lines such as
 `pull request #11 open` or `approved · ready for the maintainer to merge`. `watch` opens the view of each builder it
