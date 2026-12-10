@@ -376,7 +376,7 @@ async function watch() {
     // network blips (Jira or GitHub unreachable for a moment) are retried on the next poll; state is saved after every
     // step, so a step cut short is simply run again. Only MAX_NET_RETRIES failures in a row wake the maintainer.
     const MAX_NET_RETRIES = 5;
-    const transient = m => /fetch failed|ETIMEDOUT|ECONNRESET|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|socket hang up|HTTP 5\d\d|\b50[234]\b/i.test(m);
+    const transient = m => /fetch failed|ETIMEDOUT|ECONNRESET|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|socket hang up|HTTP 5\d\d|\b50[234]\b|https:\/\/api\.github\.com\/\S*": (EOF|unexpected EOF)|i\/o timeout|TLS handshake timeout|connection reset by peer/i.test(m);
     let netFailures = 0;
     for (;;) {
       const s = load();
