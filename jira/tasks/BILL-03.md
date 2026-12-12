@@ -71,7 +71,7 @@ Paths: `B/` = `app/src/main/java/com/softwater/billing/`, `BT/` = `app/src/test/
 
 ## Tests to write
 
-- `PeriodResolverTest` (unit): C01 `period_inputEqualsCurrentMonth`, C02 `period_inputBeforeCurrentMonth`, C03 `period_januaryTodayDecemberInput_previousYear`, C04 `period_marchTodayInput11_legacyQuirk`, C05 `period_explicitYearMonthOverrides`, C04b (Q3 off: corrected year).
+- `PeriodResolverTest` (unit): C01 `period_inputEqualsCurrentMonth`, C02 `period_inputBeforeCurrentMonth`, C03 `period_januaryTodayDecemberInput_previousYear`, C04 `period_marchTodayInput11_legacyQuirk`, C05 `period_explicitYearMonthOverrides`, C04b (Q3 off: corrected year per s4.3 R2, G-100: most recent non-future month; today 2026-03-10, `m0=11` → (2025, 12), plus the other corrected-variant oracles of R2).
 - `LegacyEndDateTest` (unit): C06 `legacyEndDate_sundayFallsInPreviousMonth`, C07 `legacyEndDate_wednesdayDiff1_oct3`, C08 `legacyEndDate_marchOverflowRollsForward`, C06b (Q2 off: last day of operation month).
 
 ## Out of scope
